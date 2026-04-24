@@ -14,6 +14,10 @@ public class UIManager : MonoBehaviour
 
     [SerializeField] private GameObject sensorSelectionPanel;
     [SerializeField] private TMP_Dropdown sensorDropdown;
+    [SerializeField] private TMP_InputField sensorSearchInput;
+
+    private string currentlyDisplayedSensorId;
+    private List<SensorData> filteredSensors = new List<SensorData>();
 
     private Vector3 pendingPlacementPosition;
 
@@ -35,11 +39,27 @@ public class UIManager : MonoBehaviour
 
     public void ShowSensorPanel(SensorData sensor)
     {
+        currentlyDisplayedSensorId = sensor.id;
+
         sensorPanel.SetActive(true);
         sensorTitleText.text = sensor.sensorName;
         sensorValueText.text = $"Value: {sensor.currentValue} {sensor.unit}";
         sensorTypeText.text = $"Type: {sensor.sensorType}";
         sensorLocationText.text = $"Location: {sensor.locationName}";
+    }
+
+    private void RebuildSensorDropdown()
+    {
+        sensorDropdown.ClearOptions();
+
+        List<string> options = new List<string>();
+
+        foreach (SensorData sensor in filteredSensors)
+        {
+            options.Add(sensor.sensorName);
+        }
+
+        sensorDropdown.AddOptions(options);
     }
 
     public void HideSensorPanel()
@@ -52,15 +72,11 @@ public class UIManager : MonoBehaviour
         pendingPlacementPosition = placementPosition;
         sensorSelectionPanel.SetActive(true);
 
-        sensorDropdown.ClearOptions();
+        sensorSearchInput.text = "";
 
-        List<string> options = new List<string>();
-        foreach (SensorData sensor in SensorManager.Instance.Sensors)
-        {
-            options.Add(sensor.sensorName);
-        }
+        filteredSensors = new List<SensorData>(SensorManager.Instance.Sensors);
 
-        sensorDropdown.AddOptions(options);
+        RebuildSensorDropdown();
     }
 
     public void HideSensorSelectionPanel()
@@ -68,10 +84,31 @@ public class UIManager : MonoBehaviour
         sensorSelectionPanel.SetActive(false);
     }
 
+    public void FilterSensorDropdown(string searchText)
+    {
+        searchText = searchText.ToLower().Trim();
+
+        filteredSensors.Clear();
+
+        foreach (SensorData sensor in SensorManager.Instance.Sensors)
+        {
+            bool matchesName = sensor.sensorName.ToLower().Contains(searchText);
+            bool matchesType = sensor.sensorType.ToLower().Contains(searchText);
+            bool matchesLocation = sensor.locationName.ToLower().Contains(searchText);
+
+            if (matchesName || matchesType || matchesLocation)
+            {
+                filteredSensors.Add(sensor);
+            }
+        }
+
+        RebuildSensorDropdown();
+    }
+
     public void BindSelectedSensorToPendingPlacement()
     {
         int selectedIndex = sensorDropdown.value;
-        SensorData selectedSensor = SensorManager.Instance.Sensors[selectedIndex];
+        SensorData selectedSensor = filteredSensors[selectedIndex];
 
         PlacedSensorBinding binding = new PlacedSensorBinding
         {
@@ -92,4 +129,29 @@ public class UIManager : MonoBehaviour
 
         Debug.Log($"Bound marker to sensor: {selectedSensor.sensorName}");
     }
+
+    private void OnEnable()
+    {
+        if (SensorManager.Instance != null)
+        {
+            SensorManager.Instance.OnSensorUpdated += HandleSensorUpdated;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (SensorManager.Instance != null)
+        {
+            SensorManager.Instance.OnSensorUpdated -= HandleSensorUpdated;
+        }
+    }
+
+    private void HandleSensorUpdated(SensorData updatedSensor)
+    {
+        if (updatedSensor.id == currentlyDisplayedSensorId && sensorPanel.activeSelf)
+        {
+            ShowSensorPanel(updatedSensor);
+        }
+    }
+
 }

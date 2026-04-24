@@ -7,9 +7,6 @@
             "unit": "°C",
             "currentValue": 21.5,
             "locationName": "Living Room",
-            "posX": 0.0,
-            "posY": 0.5,
-            "posZ": 0.0,
             "usesAnchor": false,
             "anchorId": ""
         },
@@ -20,9 +17,6 @@
             "unit": "%",
             "currentValue": 48.0,
             "locationName": "Kitchen",
-            "posX": -3.0,
-            "posY": 0.5,
-            "posZ": 1.0,
             "usesAnchor": false,
             "anchorId": ""
         },
@@ -33,9 +27,6 @@
             "unit": "AQI",
             "currentValue": 32.0,
             "locationName": "Bedroom",
-            "posX": 3.0,
-            "posY": 0.5,
-            "posZ": 2.0,
             "usesAnchor": false,
             "anchorId": ""
         }

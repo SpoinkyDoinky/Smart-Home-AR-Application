@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 
 public class SensorManager : MonoBehaviour
@@ -7,10 +6,13 @@ public class SensorManager : MonoBehaviour
     public static SensorManager Instance { get; private set; }
 
     [SerializeField] private List<SensorData> sensors = new List<SensorData>();
+    [SerializeField] private float refreshInterval = 5f;
+
+    private ISensorDataService sensorDataService;
 
     public IReadOnlyList<SensorData> Sensors => sensors;
 
-    private string FilePath => Path.Combine(Application.streamingAssetsPath, "sensors.json");
+    public System.Action<SensorData> OnSensorUpdated;
 
     private void Awake()
     {
@@ -24,31 +26,18 @@ public class SensorManager : MonoBehaviour
             return;
         }
 
-        LoadSensorsFromJson();
+        sensorDataService = new MockImonnitSensorService();
+        LoadSensors();
     }
 
-    private void LoadSensorsFromJson()
+    private void Start()
     {
-        if (!File.Exists(FilePath))
-        {
-            Debug.LogError($"Sensor JSON file not found at: {FilePath}");
-            sensors = new List<SensorData>();
-            return;
-        }
+        InvokeRepeating(nameof(MockRefreshSensorValues), refreshInterval, refreshInterval);
+    }
 
-        string json = File.ReadAllText(FilePath);
-        SensorDataList loadedData = JsonUtility.FromJson<SensorDataList>(json);
-
-        if (loadedData != null && loadedData.sensors != null)
-        {
-            sensors = loadedData.sensors;
-            Debug.Log($"Loaded {sensors.Count} sensors from JSON.");
-        }
-        else
-        {
-            Debug.LogError("Failed to parse sensor JSON.");
-            sensors = new List<SensorData>();
-        }
+    private void LoadSensors()
+    {
+        sensors = sensorDataService.LoadSensors();
     }
 
     public SensorData GetSensorById(string id)
@@ -56,21 +45,17 @@ public class SensorManager : MonoBehaviour
         return sensors.Find(sensor => sensor.id == id);
     }
 
-    public void AddSensor(SensorData newSensor)
+    private void MockRefreshSensorValues()
     {
-        sensors.Add(newSensor);
-        SaveSensorsToJson();
-    }
-
-    private void SaveSensorsToJson()
-    {
-        SensorDataList dataList = new SensorDataList
+        foreach (SensorData sensor in sensors)
         {
-            sensors = sensors
-        };
+            float randomChange = Random.Range(-0.5f, 0.5f);
+            sensor.currentValue += randomChange;
+            sensor.currentValue = Mathf.Round(sensor.currentValue * 10f) / 10f;
 
-        string json = JsonUtility.ToJson(dataList, true);
-        File.WriteAllText(FilePath, json);
-        Debug.Log("Saved sensors to JSON.");
+            OnSensorUpdated?.Invoke(sensor);
+        }
+
+        Debug.Log("Mock iMonnit sensor values refreshed.");
     }
 }

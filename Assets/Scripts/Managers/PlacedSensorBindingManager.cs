@@ -8,6 +8,10 @@ public class PlacedSensorBindingManager : MonoBehaviour
 
     [SerializeField] private List<PlacedSensorBinding> bindings = new();
 
+    [Header("Spawning")]
+    [SerializeField] private GameObject placedSensorPrefab;
+    [SerializeField] private Transform placedSensorParent;
+
     public IReadOnlyList<PlacedSensorBinding> Bindings => bindings;
 
     private string FilePath => Path.Combine(Application.streamingAssetsPath, "placedBindings.json");
@@ -27,6 +31,11 @@ public class PlacedSensorBindingManager : MonoBehaviour
         LoadBindings();
     }
 
+    private void Start()
+    {
+        SpawnSavedBindings();
+    }
+
     private void LoadBindings()
     {
         if (!File.Exists(FilePath))
@@ -42,10 +51,20 @@ public class PlacedSensorBindingManager : MonoBehaviour
         if (loadedData != null && loadedData.bindings != null)
         {
             bindings = loadedData.bindings;
+            Debug.Log($"Loaded {bindings.Count} placed sensor bindings.");
         }
         else
         {
             bindings = new List<PlacedSensorBinding>();
+            Debug.LogWarning("No valid placed bindings found.");
+        }
+    }
+
+    private void SpawnSavedBindings()
+    {
+        foreach (PlacedSensorBinding binding in bindings)
+        {
+            SpawnBinding(binding);
         }
     }
 
@@ -53,6 +72,34 @@ public class PlacedSensorBindingManager : MonoBehaviour
     {
         bindings.Add(binding);
         SaveBindings();
+        SpawnBinding(binding);
+    }
+
+    private void SpawnBinding(PlacedSensorBinding binding)
+    {
+        if (placedSensorPrefab == null)
+        {
+            Debug.LogError("Placed sensor prefab is not assigned.");
+            return;
+        }
+
+        GameObject placedObject = Instantiate(
+            placedSensorPrefab,
+            binding.GetWorldPosition(),
+            Quaternion.identity,
+            placedSensorParent
+        );
+
+        PlacedSensorObject placedSensorObject = placedObject.GetComponent<PlacedSensorObject>();
+
+        if (placedSensorObject != null)
+        {
+            placedSensorObject.Initialise(binding);
+        }
+        else
+        {
+            Debug.LogWarning("Placed sensor prefab is missing PlacedSensorObject component.");
+        }
     }
 
     public void SaveBindings()
@@ -64,5 +111,7 @@ public class PlacedSensorBindingManager : MonoBehaviour
 
         string json = JsonUtility.ToJson(data, true);
         File.WriteAllText(FilePath, json);
+
+        Debug.Log("Saved placed sensor bindings.");
     }
 }

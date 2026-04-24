@@ -37,12 +37,17 @@ public class PlacementManager : MonoBehaviour
         if (currentMarker == null)
             return;
 
-        currentMarker.SetDragging(false);
+        currentMarker.ConfirmPlacement();
         UIManager.Instance.ShowSensorSelectionPanel(currentMarker.transform.position);
     }
 
     public void ClearCurrentMarker()
     {
+        if (currentMarkerObject != null)
+        {
+            Destroy(currentMarkerObject);
+        }
+
         currentMarkerObject = null;
         currentMarker = null;
     }

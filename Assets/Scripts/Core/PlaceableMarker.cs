@@ -2,34 +2,21 @@ using UnityEngine;
 
 public class PlaceableMarker : MonoBehaviour
 {
-    private Camera mainCamera;
-    private bool isDragging = true;
+    private bool isPlacementActive = true;
 
-    private void Start()
+    public bool IsPlacementActive()
     {
-        mainCamera = Camera.main;
+        return isPlacementActive;
     }
 
-    private void Update()
+    public void ConfirmPlacement()
     {
-        if (!isDragging || mainCamera == null)
-            return;
+        isPlacementActive = false;
 
-        Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
-
-        if (Physics.Raycast(ray, out RaycastHit hit))
+        AxisDragHandle[] handles = GetComponentsInChildren<AxisDragHandle>();
+        foreach (AxisDragHandle handle in handles)
         {
-            transform.position = hit.point + new Vector3(0f, 0.5f, 0f);
+            handle.gameObject.SetActive(false);
         }
-    }
-
-    public void SetDragging(bool dragging)
-    {
-        isDragging = dragging;
-    }
-
-    public bool IsDragging()
-    {
-        return isDragging;
     }
 }
