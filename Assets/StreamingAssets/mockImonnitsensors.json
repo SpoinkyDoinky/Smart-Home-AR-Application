@@ -1,34 +1,20 @@
 {
-    "sensors": [
-        {
-            "id": "sensor_001",
-            "sensorName": "Living Room Temperature",
-            "sensorType": "Temperature",
-            "unit": "°C",
-            "currentValue": 21.5,
-            "locationName": "Living Room",
-            "usesAnchor": false,
-            "anchorId": ""
-        },
-        {
-            "id": "sensor_002",
-            "sensorName": "Kitchen Humidity",
-            "sensorType": "Humidity",
-            "unit": "%",
-            "currentValue": 48.0,
-            "locationName": "Kitchen",
-            "usesAnchor": false,
-            "anchorId": ""
-        },
-        {
-            "id": "sensor_003",
-            "sensorName": "Bedroom Air Quality",
-            "sensorType": "Air Quality",
-            "unit": "AQI",
-            "currentValue": 32.0,
-            "locationName": "Bedroom",
-            "usesAnchor": false,
-            "anchorId": ""
-        }
-    ]
+  "sensors": [
+    {
+      "id": "sensor_001",
+      "sensorName": "Living Room Temperature",
+      "sensorType": "Temperature",
+      "unit": "°C",
+      "currentValue": 21.5,
+      "locationName": "Living Room"
+    },
+    {
+      "id": "sensor_002",
+      "sensorName": "Kitchen Humidity",
+      "sensorType": "Humidity",
+      "unit": "%",
+      "currentValue": 48.0,
+      "locationName": "Kitchen"
+    }
+  ]
 }

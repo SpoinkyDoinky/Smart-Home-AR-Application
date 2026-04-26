@@ -16,6 +16,11 @@ public class UIManager : MonoBehaviour
     [SerializeField] private TMP_Dropdown sensorDropdown;
     [SerializeField] private TMP_InputField sensorSearchInput;
 
+    [SerializeField] private GameObject placementControls;
+
+    [SerializeField] private TextMeshProUGUI selectedSensorNameText;
+    [SerializeField] private TextMeshProUGUI selectedSensorDetailsText;
+
     private string currentlyDisplayedSensorId;
     private List<SensorData> filteredSensors = new List<SensorData>();
 
@@ -48,35 +53,98 @@ public class UIManager : MonoBehaviour
         sensorLocationText.text = $"Location: {sensor.locationName}";
     }
 
+
     private void RebuildSensorDropdown()
     {
+        if (sensorDropdown == null)
+        {
+            Debug.LogError("Sensor dropdown is not assigned.");
+            return;
+        }
+
         sensorDropdown.ClearOptions();
 
-        List<string> options = new List<string>();
+        List<TMP_Dropdown.OptionData> options = new List<TMP_Dropdown.OptionData>();
 
         foreach (SensorData sensor in filteredSensors)
         {
-            options.Add(sensor.sensorName);
+            Debug.Log($"Adding dropdown option: {sensor.sensorName}");
+            options.Add(new TMP_Dropdown.OptionData(sensor.sensorName));
         }
 
-        sensorDropdown.AddOptions(options);
+        sensorDropdown.options = options;
+
+        if (options.Count > 0)
+        {
+            sensorDropdown.value = 0;
+            sensorDropdown.captionText.text = options[0].text;
+            sensorDropdown.interactable = true;
+        }
+        else
+        {
+            sensorDropdown.options.Add(new TMP_Dropdown.OptionData("No sensors found"));
+            sensorDropdown.value = 0;
+            sensorDropdown.captionText.text = "No sensors found";
+            sensorDropdown.interactable = false;
+        }
+
+        sensorDropdown.RefreshShownValue();
+
+        UpdateSelectedSensorPreview();
+    }
+
+    public void UpdateSelectedSensorPreview()
+    {
+        if (filteredSensors == null || filteredSensors.Count == 0)
+        {
+            selectedSensorNameText.text = "No sensor selected";
+            selectedSensorDetailsText.text = "";
+            return;
+        }
+
+        int selectedIndex = sensorDropdown.value;
+
+        if (selectedIndex < 0 || selectedIndex >= filteredSensors.Count)
+        {
+            return;
+        }
+
+        SensorData selectedSensor = filteredSensors[selectedIndex];
+
+        selectedSensorNameText.text = selectedSensor.sensorName;
+        selectedSensorDetailsText.text =
+            $"Type: {selectedSensor.sensorType}\n" +
+            $"Value: {selectedSensor.currentValue} {selectedSensor.unit}\n" +
+            $"Location: {selectedSensor.locationName}";
     }
 
     public void HideSensorPanel()
     {
         sensorPanel.SetActive(false);
+        placementControls.SetActive(true);
     }
 
     public void ShowSensorSelectionPanel(Vector3 placementPosition)
     {
         pendingPlacementPosition = placementPosition;
+
         sensorSelectionPanel.SetActive(true);
 
-        sensorSearchInput.text = "";
+        if (placementControls != null)
+        {
+            placementControls.SetActive(false);
+        }
 
         filteredSensors = new List<SensorData>(SensorManager.Instance.Sensors);
 
+        Debug.Log($"Building dropdown with {filteredSensors.Count} sensors.");
+
         RebuildSensorDropdown();
+
+        if (sensorSearchInput != null)
+        {
+            sensorSearchInput.text = "";
+        }
     }
 
     public void HideSensorSelectionPanel()
@@ -107,27 +175,21 @@ public class UIManager : MonoBehaviour
 
     public void BindSelectedSensorToPendingPlacement()
     {
-        int selectedIndex = sensorDropdown.value;
-        SensorData selectedSensor = filteredSensors[selectedIndex];
-
-        PlacedSensorBinding binding = new PlacedSensorBinding
+        if (filteredSensors == null || filteredSensors.Count == 0)
         {
-            placementId = System.Guid.NewGuid().ToString(),
-            sensorId = selectedSensor.id,
-            customLabel = selectedSensor.sensorName,
-            usesAnchor = false,
-            anchorId = "",
-            posX = pendingPlacementPosition.x,
-            posY = pendingPlacementPosition.y,
-            posZ = pendingPlacementPosition.z
-        };
+            Debug.LogWarning("No sensor selected because the filtered sensor list is empty.");
+            return;
+        }
 
-        PlacedSensorBindingManager.Instance.AddBinding(binding);
+        int selectedIndex = sensorDropdown.value;
 
-        HideSensorSelectionPanel();
-        PlacementManager.Instance.ClearCurrentMarker();
+        if (selectedIndex < 0 || selectedIndex >= filteredSensors.Count)
+        {
+            Debug.LogWarning($"Invalid sensor dropdown index: {selectedIndex}. Filtered sensor count: {filteredSensors.Count}");
+            return;
+        }
 
-        Debug.Log($"Bound marker to sensor: {selectedSensor.sensorName}");
+        SensorData selectedSensor = filteredSensors[selectedIndex];
     }
 
     private void OnEnable()
