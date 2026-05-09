@@ -1,36 +1,6 @@
 {
     "bindings": [
         {
-            "placementId": "f8e1a17c-6548-4a14-b810-622993314e7f",
-            "sensorId": "sensor_001",
-            "customLabel": "Living Room Temperature",
-            "usesAnchor": false,
-            "anchorId": "",
-            "posX": 5.138364791870117,
-            "posY": 1.5432548522949219,
-            "posZ": -7.2118682861328129
-        },
-        {
-            "placementId": "b337ef6f-012b-49be-b053-bcfff8dd1c80",
-            "sensorId": "sensor_001",
-            "customLabel": "Living Room Temperature",
-            "usesAnchor": false,
-            "anchorId": "",
-            "posX": 1.5130822658538819,
-            "posY": 0.9819658994674683,
-            "posZ": -5.847343921661377
-        },
-        {
-            "placementId": "1e62f9f2-2be0-4c03-ac4b-b820f60a7461",
-            "sensorId": "sensor_002",
-            "customLabel": "Kitchen Humidity",
-            "usesAnchor": false,
-            "anchorId": "",
-            "posX": -2.8756213188171388,
-            "posY": 1.6680647134780884,
-            "posZ": -3.67380428314209
-        },
-        {
             "placementId": "b4edfaa8-6df3-4e8f-ac3b-4beefb984ef9",
             "sensorId": "sensor_001",
             "customLabel": "Living Room Temperature",
@@ -49,6 +19,26 @@
             "posX": 2.5762195587158205,
             "posY": 2.064675807952881,
             "posZ": -0.9986352920532227
+        },
+        {
+            "placementId": "876dc2a2-c93c-46e4-9534-5379782272e8",
+            "sensorId": "sensor_001",
+            "customLabel": "Living Room Temperature",
+            "usesAnchor": false,
+            "anchorId": "",
+            "posX": -3.933567762374878,
+            "posY": 1.0355924367904664,
+            "posZ": -1.8506957292556763
+        },
+        {
+            "placementId": "4b21512f-c0e6-4f8a-9e7d-65cb257f4218",
+            "sensorId": "sensor_001",
+            "customLabel": "Living Room Temperature",
+            "usesAnchor": false,
+            "anchorId": "",
+            "posX": -0.504638671875,
+            "posY": 0.9852866530418396,
+            "posZ": 0.832763671875
         }
     ]
 }

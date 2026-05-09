@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 8162564738023035209}
   - component: {fileID: 664351097773908959}
   m_Layer: 0
-  m_Name: PlaceableSensorPrefab
+  m_Name: PlacedSensorPrefab1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -135,7 +135,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 855346384445605694}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2da360d783c8bf7439332a4f4bca8be1, type: 3}
   m_Name: 
@@ -147,7 +147,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 855346384445605694}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ec3b2bc42a547bd4d93c0b1a6bbca28d, type: 3}
   m_Name: 

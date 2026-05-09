@@ -102,6 +102,39 @@ public class PlacedSensorBindingManager : MonoBehaviour
         }
     }
 
+    public void RemoveBinding(string placementId)
+    {
+        int removedCount = bindings.RemoveAll(binding => binding.placementId == placementId);
+
+        if (removedCount > 0)
+        {
+            SaveBindings();
+            Debug.Log($"Removed placed sensor binding: {placementId}");
+        }
+        else
+        {
+            Debug.LogWarning($"Could not find binding to remove: {placementId}");
+        }
+    }
+
+    public void UpdateBindingPosition(string placementId, Vector3 newPosition)
+    {
+        PlacedSensorBinding binding = bindings.Find(item => item.placementId == placementId);
+
+        if (binding == null)
+        {
+            Debug.LogWarning($"Could not find binding to update: {placementId}");
+            return;
+        }
+
+        binding.posX = newPosition.x;
+        binding.posY = newPosition.y;
+        binding.posZ = newPosition.z;
+
+        SaveBindings();
+
+        Debug.Log($"Updated marker position for binding: {placementId}");
+    }
     public void SaveBindings()
     {
         PlacedSensorBindingList data = new PlacedSensorBindingList

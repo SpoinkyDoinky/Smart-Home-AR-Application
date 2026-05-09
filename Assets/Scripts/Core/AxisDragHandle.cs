@@ -14,21 +14,11 @@ public class AxisDragHandle : MonoBehaviour
     [SerializeField] private float dragSensitivity = 0.01f;
 
     private bool isDragging;
-    private Vector3 axisDirection;
-    private Camera mainCamera;
     private Vector3 lastMousePosition;
 
-    private void Start()
+    public void SetTarget(Transform newTarget)
     {
-        mainCamera = Camera.main;
-
-        axisDirection = axis switch
-        {
-            DragAxis.X => Vector3.right,
-            DragAxis.Y => Vector3.up,
-            DragAxis.Z => Vector3.forward,
-            _ => Vector3.zero
-        };
+        targetToMove = newTarget;
     }
 
     private void OnMouseDown()
@@ -44,22 +34,37 @@ public class AxisDragHandle : MonoBehaviour
 
     private void Update()
     {
-        if (!isDragging || targetToMove == null || mainCamera == null)
+        if (!isDragging || targetToMove == null || Camera.main == null)
             return;
+
+        Vector3 axisDirection = GetAxisDirection();
 
         Vector3 mouseDelta = Input.mousePosition - lastMousePosition;
 
-        // Convert axis direction into screen space
-        Vector3 screenAxis = mainCamera.WorldToScreenPoint(targetToMove.position + axisDirection)
-                           - mainCamera.WorldToScreenPoint(targetToMove.position);
+        Vector3 screenAxis =
+            Camera.main.WorldToScreenPoint(targetToMove.position + axisDirection) -
+            Camera.main.WorldToScreenPoint(targetToMove.position);
+
+        if (screenAxis.sqrMagnitude < 0.001f)
+            return;
 
         screenAxis.Normalize();
 
-        // Project mouse movement onto that axis
         float movementAmount = Vector3.Dot(mouseDelta, screenAxis) * dragSensitivity;
 
         targetToMove.position += axisDirection * movementAmount;
 
         lastMousePosition = Input.mousePosition;
+    }
+
+    private Vector3 GetAxisDirection()
+    {
+        return axis switch
+        {
+            DragAxis.X => Vector3.right,
+            DragAxis.Y => Vector3.up,
+            DragAxis.Z => Vector3.forward,
+            _ => Vector3.zero
+        };
     }
 }
