@@ -3,11 +3,19 @@
   "WorkspaceRootPath": "C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\assets\\scripts\\core\\axisdraghandle.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\core\\axisdraghandle.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\assets\\scripts\\core\\placedsensorobject.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\core\\placedsensorobject.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|c:\\users\\jak\\desktop\\uni work\\year 3\\final project\\arsmarthome\\assets\\scripts\\ui\\uimanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\ui\\uimanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|c:\\users\\jak\\desktop\\uni work\\year 3\\final project\\arsmarthome\\assets\\scripts\\ui\\worlduipositioner.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\assets\\scripts\\ui\\worlduipositioner.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\ui\\worlduipositioner.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
@@ -15,16 +23,8 @@
       "RelativeMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\ui\\sensorlistitemui.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\assets\\scripts\\core\\placedsensorobject.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\core\\placedsensorobject.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\assets\\scripts\\managers\\placedsensorbindingmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\managers\\placedsensorbindingmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\assets\\scripts\\core\\axisdraghandle.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\core\\axisdraghandle.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{E7E4147E-E0F6-DCFA-9FFC-9542C9CDE6C8}|Assembly-CSharp.csproj|C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\assets\\scripts\\managers\\placementmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -42,11 +42,11 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 5,
+          "SelectedChildIndex": 4,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 3,
               "Title": "WorldUIPositioner.cs",
               "DocumentMoniker": "C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\Assets\\Scripts\\UI\\WorldUIPositioner.cs",
               "RelativeDocumentMoniker": "Assets\\Scripts\\UI\\WorldUIPositioner.cs",
@@ -54,12 +54,11 @@
               "RelativeToolTip": "Assets\\Scripts\\UI\\WorldUIPositioner.cs",
               "ViewState": "AgIAAEoAAAAAAAAAAAAkwGAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-09T16:49:50.242Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-05-09T16:49:50.242Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 4,
               "Title": "SensorListItemUI.cs",
               "DocumentMoniker": "C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\Assets\\Scripts\\UI\\SensorListItemUI.cs",
               "RelativeDocumentMoniker": "Assets\\Scripts\\UI\\SensorListItemUI.cs",
@@ -71,7 +70,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 5,
               "Title": "PlacedSensorBindingManager.cs",
               "DocumentMoniker": "C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\Assets\\Scripts\\Managers\\PlacedSensorBindingManager.cs",
               "RelativeDocumentMoniker": "Assets\\Scripts\\Managers\\PlacedSensorBindingManager.cs",
@@ -83,31 +82,33 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 1,
               "Title": "PlacedSensorObject.cs",
               "DocumentMoniker": "C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\Assets\\Scripts\\Core\\PlacedSensorObject.cs",
               "RelativeDocumentMoniker": "Assets\\Scripts\\Core\\PlacedSensorObject.cs",
               "ToolTip": "C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\Assets\\Scripts\\Core\\PlacedSensorObject.cs",
               "RelativeToolTip": "Assets\\Scripts\\Core\\PlacedSensorObject.cs",
-              "ViewState": "AgIAAHIAAAAAAAAAAAAkwIMAAAAfAAAAAAAAAA==",
+              "ViewState": "AgIAAIAAAAAAAAAAAAAswI4AAAAFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-24T15:44:03.417Z"
+              "WhenOpened": "2026-04-24T15:44:03.417Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 0,
               "Title": "AxisDragHandle.cs",
               "DocumentMoniker": "C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\Assets\\Scripts\\Core\\AxisDragHandle.cs",
               "RelativeDocumentMoniker": "Assets\\Scripts\\Core\\AxisDragHandle.cs",
               "ToolTip": "C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\Assets\\Scripts\\Core\\AxisDragHandle.cs",
               "RelativeToolTip": "Assets\\Scripts\\Core\\AxisDragHandle.cs",
-              "ViewState": "AgIAACwAAAAAAAAAAAAswDYAAABAAAAAAAAAAA==",
+              "ViewState": "AgIAAMkAAAAAAAAAAAAkwNgAAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-24T15:16:48.235Z"
+              "WhenOpened": "2026-04-24T15:16:48.235Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 2,
               "Title": "UIManager.cs",
               "DocumentMoniker": "C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHome\\Assets\\Scripts\\UI\\UIManager.cs",
               "RelativeDocumentMoniker": "Assets\\Scripts\\UI\\UIManager.cs",

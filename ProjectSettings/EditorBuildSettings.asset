@@ -5,9 +5,11 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 1d849e03a8e20c84fb6d09cfffb2503c, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: f1e34dce94876ed4f917d201eceae49a, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 2a323f54e6887664588dc8bf96f71d35, type: 2}
