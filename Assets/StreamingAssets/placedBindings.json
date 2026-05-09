@@ -1,16 +1,6 @@
 {
     "bindings": [
         {
-            "placementId": "b4edfaa8-6df3-4e8f-ac3b-4beefb984ef9",
-            "sensorId": "sensor_001",
-            "customLabel": "Living Room Temperature",
-            "usesAnchor": false,
-            "anchorId": "",
-            "posX": -5.995598793029785,
-            "posY": 1.7094483375549317,
-            "posZ": -5.471166610717773
-        },
-        {
             "placementId": "f6a852c9-7a21-49bf-988a-6af00160084f",
             "sensorId": "sensor_003",
             "customLabel": "Bedroom Air Quality",
@@ -19,26 +9,6 @@
             "posX": 2.5762195587158205,
             "posY": 2.064675807952881,
             "posZ": -0.9986352920532227
-        },
-        {
-            "placementId": "876dc2a2-c93c-46e4-9534-5379782272e8",
-            "sensorId": "sensor_001",
-            "customLabel": "Living Room Temperature",
-            "usesAnchor": false,
-            "anchorId": "",
-            "posX": -3.933567762374878,
-            "posY": 1.0355924367904664,
-            "posZ": -1.8506957292556763
-        },
-        {
-            "placementId": "4b21512f-c0e6-4f8a-9e7d-65cb257f4218",
-            "sensorId": "sensor_001",
-            "customLabel": "Living Room Temperature",
-            "usesAnchor": false,
-            "anchorId": "",
-            "posX": -0.504638671875,
-            "posY": 0.9852866530418396,
-            "posZ": 0.832763671875
         }
     ]
 }

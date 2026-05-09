@@ -6,6 +6,9 @@ public class UIManager : MonoBehaviour
 {
     public static UIManager Instance { get; private set; }
 
+    [Header("World UI Positioning")]
+    [SerializeField] private WorldUIPositioner worldUIPositioner;
+
     [Header("Sensor Info Panel")]
     [SerializeField] private GameObject sensorPanel;
     [SerializeField] private TextMeshProUGUI sensorTitleText;
@@ -43,6 +46,21 @@ public class UIManager : MonoBehaviour
 
     private bool subscribedToSensorEvents;
 
+    private bool IsSensorPanelOpen =>
+        sensorPanel != null && sensorPanel.activeSelf;
+
+    private bool IsSensorSelectionPanelOpen =>
+        sensorSelectionPanel != null && sensorSelectionPanel.activeSelf;
+
+    private bool IsLargePanelOpen =>
+        IsSensorPanelOpen || IsSensorSelectionPanelOpen;
+
+    private bool ArePlacementControlsVisible =>
+        placementControls != null && placementControls.activeSelf;
+
+    private bool ShouldWorldUIFollowUser =>
+        ArePlacementControlsVisible || IsLargePanelOpen;
+
     private void Awake()
     {
         if (Instance == null)
@@ -62,6 +80,18 @@ public class UIManager : MonoBehaviour
     private void Start()
     {
         SubscribeToSensorEvents();
+        RecenterWorldUI();
+    }
+
+    private void Update()
+    {
+        // Quest-ready behaviour:
+        // - placement controls stay accessible in front of the user
+        // - larger panels recenter when opened, then smoothly follow while visible
+        if (worldUIPositioner != null && ShouldWorldUIFollowUser)
+        {
+            worldUIPositioner.SmoothFollowInFrontOfUser(Time.deltaTime);
+        }
     }
 
     private void OnDisable()
@@ -94,6 +124,22 @@ public class UIManager : MonoBehaviour
         subscribedToSensorEvents = false;
     }
 
+    private void RecenterWorldUI()
+    {
+        if (worldUIPositioner != null)
+        {
+            worldUIPositioner.RecenterInFrontOfUser();
+        }
+    }
+
+    private void SetPlacementControlsVisible(bool visible)
+    {
+        if (placementControls != null)
+        {
+            placementControls.SetActive(visible);
+        }
+    }
+
     // ------------------------------------------------------------
     // SENSOR INFO PANEL
     // ------------------------------------------------------------
@@ -111,13 +157,22 @@ public class UIManager : MonoBehaviour
             return;
         }
 
+        RecenterWorldUI();
+
         currentlyDisplayedSensorId = sensor.id;
         currentPlacedSensorObject = placedSensorObject;
+
+        if (sensorSelectionPanel != null)
+        {
+            sensorSelectionPanel.SetActive(false);
+        }
 
         if (sensorPanel != null)
         {
             sensorPanel.SetActive(true);
         }
+
+        SetPlacementControlsVisible(false);
 
         UpdateSensorPanelText(sensor);
         SetSensorPanelNormalMode();
@@ -139,6 +194,11 @@ public class UIManager : MonoBehaviour
         currentPlacedSensorObject = null;
 
         SetSensorPanelNormalMode();
+
+        if (!IsSensorSelectionPanelOpen)
+        {
+            SetPlacementControlsVisible(true);
+        }
     }
 
     private void UpdateSensorPanelText(SensorData sensor)
@@ -169,14 +229,12 @@ public class UIManager : MonoBehaviour
         if (updatedSensor == null)
             return;
 
-        if (sensorPanel != null &&
-            sensorPanel.activeSelf &&
-            updatedSensor.id == currentlyDisplayedSensorId)
+        if (IsSensorPanelOpen && updatedSensor.id == currentlyDisplayedSensorId)
         {
             UpdateSensorPanelText(updatedSensor);
         }
 
-        if (sensorSelectionPanel != null && sensorSelectionPanel.activeSelf)
+        if (IsSensorSelectionPanelOpen)
         {
             RefreshVisibleSensorListText();
 
@@ -195,17 +253,21 @@ public class UIManager : MonoBehaviour
 
     public void ShowSensorSelectionPanel(Vector3 placementPosition)
     {
+        RecenterWorldUI();
+
         pendingPlacementPosition = placementPosition;
+
+        if (sensorPanel != null)
+        {
+            sensorPanel.SetActive(false);
+        }
 
         if (sensorSelectionPanel != null)
         {
             sensorSelectionPanel.SetActive(true);
         }
 
-        if (placementControls != null)
-        {
-            placementControls.SetActive(false);
-        }
+        SetPlacementControlsVisible(false);
 
         if (sensorSearchInput != null)
         {
@@ -222,12 +284,13 @@ public class UIManager : MonoBehaviour
             sensorSelectionPanel.SetActive(false);
         }
 
-        if (placementControls != null)
-        {
-            placementControls.SetActive(true);
-        }
-
         selectedSensorForPlacement = null;
+        ClearSensorListItems();
+
+        if (!IsSensorPanelOpen)
+        {
+            SetPlacementControlsVisible(true);
+        }
     }
 
     public void FilterSensorList(string searchText)
@@ -318,6 +381,9 @@ public class UIManager : MonoBehaviour
 
     private void SelectSensorForPlacement(SensorData sensor)
     {
+        if (sensor == null)
+            return;
+
         selectedSensorForPlacement = sensor;
 
         foreach (SensorListItemUI item in activeSensorItems)
@@ -339,7 +405,7 @@ public class UIManager : MonoBehaviour
 
             if (selectedSensorDetailsText != null)
             {
-                selectedSensorDetailsText.text = "";
+                selectedSensorDetailsText.text = "Select a sensor from the list above.";
             }
 
             return;
@@ -361,6 +427,9 @@ public class UIManager : MonoBehaviour
 
     private void RefreshVisibleSensorListText()
     {
+        if (SensorManager.Instance == null)
+            return;
+
         foreach (SensorListItemUI item in activeSensorItems)
         {
             SensorData updatedSensor = SensorManager.Instance.GetSensorById(item.SensorId);
@@ -368,8 +437,11 @@ public class UIManager : MonoBehaviour
             if (updatedSensor != null)
             {
                 item.Initialise(updatedSensor, SelectSensorForPlacement);
-                item.SetSelected(selectedSensorForPlacement != null &&
-                                 selectedSensorForPlacement.id == updatedSensor.id);
+
+                bool isSelected = selectedSensorForPlacement != null &&
+                                  selectedSensorForPlacement.id == updatedSensor.id;
+
+                item.SetSelected(isSelected);
             }
         }
     }
@@ -406,6 +478,8 @@ public class UIManager : MonoBehaviour
             return;
         }
 
+        string selectedSensorName = selectedSensorForPlacement.sensorName;
+
         HideSensorSelectionPanel();
 
         if (PlacementManager.Instance != null)
@@ -413,7 +487,7 @@ public class UIManager : MonoBehaviour
             PlacementManager.Instance.ClearCurrentMarker();
         }
 
-        Debug.Log($"Bound marker to sensor: {selectedSensorForPlacement.sensorName}");
+        Debug.Log($"Bound marker to sensor: {selectedSensorName}");
     }
 
     // ------------------------------------------------------------
