@@ -9,26 +9,6 @@
             "posX": 2.5762195587158205,
             "posY": 2.064675807952881,
             "posZ": -0.9986352920532227
-        },
-        {
-            "placementId": "b537dcb4-9d06-4ac4-8fa4-44e8c8400548",
-            "sensorId": "sensor_001",
-            "customLabel": "Living Room Temperature",
-            "usesAnchor": false,
-            "anchorId": "",
-            "posX": -1.2728271484375,
-            "posY": 0.9389716982841492,
-            "posZ": -2.2626953125
-        },
-        {
-            "placementId": "7d916c28-8ac2-44d0-8ed2-e24ec8a02b5c",
-            "sensorId": "sensor_001",
-            "customLabel": "Living Room Temperature",
-            "usesAnchor": false,
-            "anchorId": "",
-            "posX": -1.3793525695800782,
-            "posY": 0.6473162770271301,
-            "posZ": 1.3697516918182374
         }
     ]
 }

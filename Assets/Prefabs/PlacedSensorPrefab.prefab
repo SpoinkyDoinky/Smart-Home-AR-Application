@@ -128,7 +128,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AxisDragHandle
   axis: 1
   targetToMove: {fileID: 4154188434959562354}
-  xrMovementMultiplier: 2
+  movementMultiplier: 1
+  showDebugLogs: 1
 --- !u!114 &350761325643349330
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -142,7 +143,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable
   m_InteractionManager: {fileID: 0}
-  m_Colliders: []
+  m_Colliders:
+  - {fileID: 5465082125792446090}
   m_InteractionLayers:
     m_Bits: 1
   m_DistanceCalculationMode: 1
@@ -334,6 +336,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlacedSensorObject
   placementId: 
   sensorId: 
+  dragHandles: []
+  showDebugLogs: 1
 --- !u!114 &4359076339739399058
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -347,7 +351,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable
   m_InteractionManager: {fileID: 0}
-  m_Colliders: []
+  m_Colliders:
+  - {fileID: 2037096196039044035}
   m_InteractionLayers:
     m_Bits: 1
   m_DistanceCalculationMode: 1
@@ -536,7 +541,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AxisDragHandle
   axis: 0
   targetToMove: {fileID: 4154188434959562354}
-  xrMovementMultiplier: 2
+  movementMultiplier: 1
+  showDebugLogs: 1
 --- !u!114 &7131550075225820246
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -550,7 +556,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable
   m_InteractionManager: {fileID: 0}
-  m_Colliders: []
+  m_Colliders:
+  - {fileID: 8374516160480326068}
   m_InteractionLayers:
     m_Bits: 1
   m_DistanceCalculationMode: 1
@@ -739,7 +746,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AxisDragHandle
   axis: 2
   targetToMove: {fileID: 4154188434959562354}
-  xrMovementMultiplier: 2
+  movementMultiplier: 1
+  showDebugLogs: 1
 --- !u!114 &1687390697235374625
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -753,7 +761,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable
   m_InteractionManager: {fileID: 0}
-  m_Colliders: []
+  m_Colliders:
+  - {fileID: 1263714789299119413}
   m_InteractionLayers:
     m_Bits: 1
   m_DistanceCalculationMode: 1

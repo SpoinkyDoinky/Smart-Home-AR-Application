@@ -1,21 +1,27 @@
+using System;
 using System.Collections;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-[RequireComponent(typeof(Collider))]
 public class PlacedSensorObject : MonoBehaviour
 {
-    [Header("Binding Data")]
+    [Header("Sensor Binding")]
     [SerializeField] private string placementId;
     [SerializeField] private string sensorId;
 
-    private AxisDragHandle[] dragHandles;
-    private Vector3 originalPosition;
-    private bool isMoveModeActive;
+    [Header("Movement Handles")]
+    [SerializeField] private AxisDragHandle[] dragHandles;
+
+    [Header("Debug")]
+    [SerializeField] private bool showDebugLogs = true;
 
     private XRSimpleInteractable xrInteractable;
+    private Collider rootCollider;
+
+    private Vector3 originalPosition;
+    private bool isMoveModeActive;
 
     public string PlacementId => placementId;
     public string SensorId => sensorId;
@@ -23,29 +29,43 @@ public class PlacedSensorObject : MonoBehaviour
 
     private void Awake()
     {
-        dragHandles = GetComponentsInChildren<AxisDragHandle>(true);
+        xrInteractable = GetComponent<XRSimpleInteractable>();
+        rootCollider = GetComponent<Collider>();
+
+        if (dragHandles == null || dragHandles.Length == 0)
+        {
+            dragHandles = GetComponentsInChildren<AxisDragHandle>(true);
+        }
 
         foreach (AxisDragHandle handle in dragHandles)
         {
+            if (handle == null)
+                continue;
+
             handle.SetTarget(transform);
             handle.SetVisible(false);
         }
 
-        xrInteractable = GetComponent<XRSimpleInteractable>();
-
-        if (xrInteractable == null)
+        if (xrInteractable != null)
         {
-            xrInteractable = gameObject.AddComponent<XRSimpleInteractable>();
-        }
+            xrInteractable.selectEntered.AddListener(OnXRSelectEntered);
 
-        xrInteractable.selectEntered.AddListener(OnXRSelected);
+            if (showDebugLogs)
+            {
+                Debug.Log($"PlacedSensorObject XR listener added on: {gameObject.name}");
+            }
+        }
+        else
+        {
+            Debug.LogWarning($"{gameObject.name} has no XR Simple Interactable component.");
+        }
     }
 
     private void OnDestroy()
     {
         if (xrInteractable != null)
         {
-            xrInteractable.selectEntered.RemoveListener(OnXRSelected);
+            xrInteractable.selectEntered.RemoveListener(OnXRSelectEntered);
         }
     }
 
@@ -53,7 +73,7 @@ public class PlacedSensorObject : MonoBehaviour
     {
         if (binding == null)
         {
-            Debug.LogWarning("Tried to initialise placed sensor object with a null binding.");
+            Debug.LogWarning("PlacedSensorObject was initialised with a null binding.");
             return;
         }
 
@@ -72,45 +92,61 @@ public class PlacedSensorObject : MonoBehaviour
         {
             gameObject.name = $"Placed_UnlinkedSensor_{sensorId}";
         }
+
+        SetHandlesVisible(false);
+
+        if (showDebugLogs)
+        {
+            Debug.Log($"Placed sensor initialised. Placement ID: {placementId}, Sensor ID: {sensorId}");
+        }
     }
 
-    private void OnMouseDown()
+    private void OnXRSelectEntered(SelectEnterEventArgs args)
     {
-        OpenSensorPanel();
+        if (showDebugLogs)
+        {
+            Debug.Log($"XR SELECTED SENSOR: {gameObject.name}");
+        }
+
+        TryOpenSensorPanel();
     }
 
-    private void OnXRSelected(SelectEnterEventArgs args)
-    {
-        OpenSensorPanel();
-    }
-
-    private void OpenSensorPanel()
+    private void TryOpenSensorPanel()
     {
         if (isMoveModeActive)
+        {
+            if (showDebugLogs)
+            {
+                Debug.Log("Sensor body was selected while move mode is active. Ignoring body selection.");
+            }
+
             return;
+        }
 
         SensorData sensor = GetLinkedSensor();
 
         if (sensor == null)
         {
-            Debug.LogWarning($"No sensor found for placed marker with sensor id: {sensorId}");
+            Debug.LogWarning($"Could not open sensor panel. No sensor found with ID: {sensorId}");
             return;
         }
 
-        if (UIManager.Instance != null)
+        if (UIManager.Instance == null)
         {
-            UIManager.Instance.ShowSensorPanel(sensor, this);
+            Debug.LogWarning("Could not open sensor panel because UIManager.Instance was not found.");
+            return;
         }
-        else
-        {
-            Debug.LogWarning("UIManager instance not found.");
-        }
+
+        UIManager.Instance.ShowSensorPanel(sensor, this);
     }
 
     private SensorData GetLinkedSensor()
     {
         if (SensorManager.Instance == null)
+        {
+            Debug.LogWarning("SensorManager.Instance was not found.");
             return null;
+        }
 
         return SensorManager.Instance.GetSensorById(sensorId);
     }
@@ -120,278 +156,235 @@ public class PlacedSensorObject : MonoBehaviour
         originalPosition = transform.position;
         isMoveModeActive = true;
 
-        foreach (AxisDragHandle handle in dragHandles)
+        SetHandlesVisible(true);
+
+        // This stops the sensor body from blocking the XR ray when trying to select the movement handles.
+        if (rootCollider != null)
         {
-            handle.SetTarget(transform);
-            handle.SetVisible(true);
+            rootCollider.enabled = false;
+        }
+
+        if (showDebugLogs)
+        {
+            Debug.Log($"Move mode started for: {gameObject.name}");
         }
     }
 
     public void SaveMove()
     {
-        isMoveModeActive = false;
+        if (!isMoveModeActive)
+            return;
 
-        foreach (AxisDragHandle handle in dragHandles)
+        isMoveModeActive = false;
+        SetHandlesVisible(false);
+
+        if (rootCollider != null)
         {
-            handle.SetVisible(false);
+            rootCollider.enabled = true;
         }
 
         SavePositionToBindingManager();
+
+        if (showDebugLogs)
+        {
+            Debug.Log($"Move saved for: {gameObject.name}");
+        }
     }
 
     public void CancelMove()
     {
-        transform.position = originalPosition;
-        isMoveModeActive = false;
+        if (!isMoveModeActive)
+            return;
 
-        foreach (AxisDragHandle handle in dragHandles)
+        transform.position = originalPosition;
+
+        isMoveModeActive = false;
+        SetHandlesVisible(false);
+
+        if (rootCollider != null)
         {
-            handle.SetVisible(false);
+            rootCollider.enabled = true;
+        }
+
+        if (showDebugLogs)
+        {
+            Debug.Log($"Move cancelled for: {gameObject.name}");
         }
     }
 
     public void DeleteMarker()
     {
-        RemoveBindingFromManager();
+        RemoveBindingFromBindingManager();
+
+        if (showDebugLogs)
+        {
+            Debug.Log($"Deleted placed marker: {gameObject.name}");
+        }
+
         Destroy(gameObject);
+    }
+
+    private void SetHandlesVisible(bool visible)
+    {
+        if (dragHandles == null || dragHandles.Length == 0)
+        {
+            dragHandles = GetComponentsInChildren<AxisDragHandle>(true);
+        }
+
+        foreach (AxisDragHandle handle in dragHandles)
+        {
+            if (handle != null)
+            {
+                handle.SetVisible(visible);
+            }
+        }
     }
 
     private void SavePositionToBindingManager()
     {
         if (PlacedSensorBindingManager.Instance == null)
         {
-            Debug.LogWarning("PlacedSensorBindingManager instance not found. Position was not saved.");
+            Debug.LogWarning("Could not save marker position because PlacedSensorBindingManager.Instance was not found.");
             return;
         }
 
         object manager = PlacedSensorBindingManager.Instance;
-        Vector3 position = transform.position;
 
-        if (TryCallSaveMethod(manager, position))
-            return;
-
-        if (TryUpdateBindingList(manager, position))
+        if (TryCallManagerMethod(manager, "UpdateBindingPosition", placementId, transform.position) ||
+            TryCallManagerMethod(manager, "UpdateBindingWorldPosition", placementId, transform.position) ||
+            TryCallManagerMethod(manager, "UpdatePlacedSensorPosition", placementId, transform.position))
         {
-            TryCallGeneralSaveMethod(manager);
+            TryCallManagerMethod(manager, "SaveBindings");
             return;
         }
 
-        Debug.LogWarning("Could not find a compatible method/list to save moved marker position.");
-    }
+        PlacedSensorBinding binding = FindBinding(manager, placementId);
 
-    private bool TryCallSaveMethod(object manager, Vector3 position)
-    {
-        string[] methodNames =
+        if (binding == null)
         {
-            "UpdateBindingPosition",
-            "UpdateBindingWorldPosition",
-            "UpdatePlacedSensorPosition",
-            "SaveBindingPosition"
-        };
-
-        foreach (string methodName in methodNames)
-        {
-            MethodInfo method = manager.GetType().GetMethod(methodName);
-
-            if (method == null)
-                continue;
-
-            ParameterInfo[] parameters = method.GetParameters();
-
-            if (parameters.Length == 2 &&
-                parameters[0].ParameterType == typeof(string) &&
-                parameters[1].ParameterType == typeof(Vector3))
-            {
-                method.Invoke(manager, new object[] { placementId, position });
-                return true;
-            }
-
-            if (parameters.Length == 4 &&
-                parameters[0].ParameterType == typeof(string) &&
-                parameters[1].ParameterType == typeof(float) &&
-                parameters[2].ParameterType == typeof(float) &&
-                parameters[3].ParameterType == typeof(float))
-            {
-                method.Invoke(manager, new object[] { placementId, position.x, position.y, position.z });
-                return true;
-            }
+            Debug.LogWarning($"Could not find binding to update for placement ID: {placementId}");
+            return;
         }
 
-        return false;
+        binding.posX = transform.position.x;
+        binding.posY = transform.position.y;
+        binding.posZ = transform.position.z;
+
+        TryCallManagerMethod(manager, "SaveBindings");
     }
 
-    private bool TryUpdateBindingList(object manager, Vector3 position)
-    {
-        object bindingsObject = GetMemberValue(manager, "Bindings") ??
-                                GetMemberValue(manager, "bindings");
-
-        if (bindingsObject is not IList bindings)
-            return false;
-
-        foreach (object binding in bindings)
-        {
-            string foundPlacementId = GetStringMemberValue(binding, "placementId");
-
-            if (foundPlacementId != placementId)
-                continue;
-
-            SetFloatMemberValue(binding, "posX", position.x);
-            SetFloatMemberValue(binding, "posY", position.y);
-            SetFloatMemberValue(binding, "posZ", position.z);
-
-            return true;
-        }
-
-        return false;
-    }
-
-    private void RemoveBindingFromManager()
+    private void RemoveBindingFromBindingManager()
     {
         if (PlacedSensorBindingManager.Instance == null)
         {
-            Debug.LogWarning("PlacedSensorBindingManager instance not found. Marker object will still be deleted.");
+            Debug.LogWarning("Could not remove marker binding because PlacedSensorBindingManager.Instance was not found.");
             return;
         }
 
         object manager = PlacedSensorBindingManager.Instance;
 
-        if (TryCallRemoveMethod(manager))
+        if (TryCallManagerMethod(manager, "RemoveBinding", placementId) ||
+            TryCallManagerMethod(manager, "DeleteBinding", placementId) ||
+            TryCallManagerMethod(manager, "RemovePlacedSensor", placementId) ||
+            TryCallManagerMethod(manager, "DeletePlacedSensor", placementId))
+        {
+            TryCallManagerMethod(manager, "SaveBindings");
             return;
+        }
 
-        if (TryRemoveFromBindingList(manager))
+        IList bindingList = FindBindingList(manager);
+
+        if (bindingList == null)
         {
-            TryCallGeneralSaveMethod(manager);
+            Debug.LogWarning("Could not find binding list on PlacedSensorBindingManager.");
             return;
         }
 
-        Debug.LogWarning("Could not find a compatible method/list to remove marker binding.");
-    }
-
-    private bool TryCallRemoveMethod(object manager)
-    {
-        string[] methodNames =
+        for (int i = bindingList.Count - 1; i >= 0; i--)
         {
-            "RemoveBinding",
-            "DeleteBinding",
-            "RemovePlacedSensorBinding",
-            "DeletePlacedSensorBinding"
-        };
-
-        foreach (string methodName in methodNames)
-        {
-            MethodInfo method = manager.GetType().GetMethod(methodName);
-
-            if (method == null)
-                continue;
-
-            ParameterInfo[] parameters = method.GetParameters();
-
-            if (parameters.Length == 1 && parameters[0].ParameterType == typeof(string))
+            if (bindingList[i] is PlacedSensorBinding binding &&
+                binding.placementId == placementId)
             {
-                method.Invoke(manager, new object[] { placementId });
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private bool TryRemoveFromBindingList(object manager)
-    {
-        object bindingsObject = GetMemberValue(manager, "Bindings") ??
-                                GetMemberValue(manager, "bindings");
-
-        if (bindingsObject is not IList bindings)
-            return false;
-
-        for (int i = bindings.Count - 1; i >= 0; i--)
-        {
-            object binding = bindings[i];
-            string foundPlacementId = GetStringMemberValue(binding, "placementId");
-
-            if (foundPlacementId == placementId)
-            {
-                bindings.RemoveAt(i);
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private void TryCallGeneralSaveMethod(object manager)
-    {
-        string[] methodNames =
-        {
-            "SaveBindings",
-            "Save",
-            "SaveToFile",
-            "SavePlacedSensorBindings"
-        };
-
-        foreach (string methodName in methodNames)
-        {
-            MethodInfo method = manager.GetType().GetMethod(methodName);
-
-            if (method == null)
-                continue;
-
-            if (method.GetParameters().Length == 0)
-            {
-                method.Invoke(manager, null);
+                bindingList.RemoveAt(i);
+                TryCallManagerMethod(manager, "SaveBindings");
                 return;
             }
         }
+
+        Debug.LogWarning($"Could not remove binding for placement ID: {placementId}");
     }
 
-    private object GetMemberValue(object source, string memberName)
+    private bool TryCallManagerMethod(object target, string methodName, params object[] parameters)
     {
-        if (source == null)
+        if (target == null)
+            return false;
+
+        MethodInfo method = target.GetType().GetMethod(
+            methodName,
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+        );
+
+        if (method == null)
+            return false;
+
+        try
+        {
+            method.Invoke(target, parameters);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"Tried to call {methodName}, but it failed: {exception.Message}");
+            return false;
+        }
+    }
+
+    private PlacedSensorBinding FindBinding(object manager, string targetPlacementId)
+    {
+        IList bindingList = FindBindingList(manager);
+
+        if (bindingList == null)
             return null;
 
-        FieldInfo field = source.GetType().GetField(
-            memberName,
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-        );
-
-        if (field != null)
-            return field.GetValue(source);
-
-        PropertyInfo property = source.GetType().GetProperty(
-            memberName,
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-        );
-
-        return property?.GetValue(source);
-    }
-
-    private string GetStringMemberValue(object source, string memberName)
-    {
-        object value = GetMemberValue(source, memberName);
-        return value as string;
-    }
-
-    private void SetFloatMemberValue(object source, string memberName, float value)
-    {
-        FieldInfo field = source.GetType().GetField(
-            memberName,
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-        );
-
-        if (field != null)
+        foreach (object item in bindingList)
         {
-            field.SetValue(source, value);
-            return;
+            if (item is PlacedSensorBinding binding &&
+                binding.placementId == targetPlacementId)
+            {
+                return binding;
+            }
         }
 
-        PropertyInfo property = source.GetType().GetProperty(
-            memberName,
+        return null;
+    }
+
+    private IList FindBindingList(object manager)
+    {
+        if (manager == null)
+            return null;
+
+        Type managerType = manager.GetType();
+
+        FieldInfo bindingsField = managerType.GetField(
+            "bindings",
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
         );
 
-        if (property != null && property.CanWrite)
+        if (bindingsField != null && bindingsField.GetValue(manager) is IList fieldList)
         {
-            property.SetValue(source, value);
+            return fieldList;
         }
+
+        PropertyInfo bindingsProperty = managerType.GetProperty(
+            "Bindings",
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+        );
+
+        if (bindingsProperty != null && bindingsProperty.GetValue(manager) is IList propertyList)
+        {
+            return propertyList;
+        }
+
+        return null;
     }
 }

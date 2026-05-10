@@ -2,10 +2,9 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-[RequireComponent(typeof(Collider))]
 public class AxisDragHandle : MonoBehaviour
 {
-    public enum Axis
+    public enum MovementAxis
     {
         X,
         Y,
@@ -13,35 +12,48 @@ public class AxisDragHandle : MonoBehaviour
     }
 
     [Header("Axis Settings")]
-    [SerializeField] private Axis axis = Axis.X;
+    [SerializeField] private MovementAxis axis = MovementAxis.X;
     [SerializeField] private Transform targetToMove;
 
     [Header("Movement Settings")]
-    [SerializeField] private float xrMovementMultiplier = 2.0f;
+    [SerializeField] private float movementMultiplier = 1f;
+
+    [Header("Debug")]
+    [SerializeField] private bool showDebugLogs = true;
 
     private XRSimpleInteractable xrInteractable;
+    private Renderer[] renderers;
+    private Collider[] colliders;
 
     private Transform activeInteractorTransform;
-    private Transform activeCameraTransform;
 
-    private bool isMouseDragging;
     private bool isXRDragging;
 
-    private Vector3 dragAxisWorld;
     private Vector3 dragStartTargetPosition;
+    private Vector3 dragStartAxisOrigin;
+    private Vector3 dragAxisWorld;
     private float dragStartAxisValue;
 
     private void Awake()
     {
+        CacheComponents();
+
         xrInteractable = GetComponent<XRSimpleInteractable>();
 
-        if (xrInteractable == null)
+        if (xrInteractable != null)
         {
-            xrInteractable = gameObject.AddComponent<XRSimpleInteractable>();
-        }
+            xrInteractable.selectEntered.AddListener(OnXRSelectEntered);
+            xrInteractable.selectExited.AddListener(OnXRSelectExited);
 
-        xrInteractable.selectEntered.AddListener(OnXRSelectEntered);
-        xrInteractable.selectExited.AddListener(OnXRSelectExited);
+            if (showDebugLogs)
+            {
+                Debug.Log($"AxisDragHandle XR listener added on: {gameObject.name}");
+            }
+        }
+        else
+        {
+            Debug.LogWarning($"{gameObject.name} has no XR Simple Interactable component.");
+        }
     }
 
     private void OnDestroy()
@@ -68,171 +80,145 @@ public class AxisDragHandle : MonoBehaviour
 
     public void SetVisible(bool visible)
     {
-        gameObject.SetActive(visible);
-    }
+        CacheComponents();
 
-    private Vector3 GetWorldAxis()
-    {
-        return axis switch
+        foreach (Renderer handleRenderer in renderers)
         {
-            Axis.X => Vector3.right,
-            Axis.Y => Vector3.up,
-            Axis.Z => Vector3.forward,
-            _ => Vector3.right
-        };
-    }
+            if (handleRenderer != null)
+            {
+                handleRenderer.enabled = visible;
+            }
+        }
 
-    private void BeginDrag(Vector3 startPoint)
-    {
-        if (targetToMove == null)
-            return;
-
-        dragAxisWorld = GetWorldAxis();
-        dragStartTargetPosition = targetToMove.position;
-        dragStartAxisValue = Vector3.Dot(startPoint, dragAxisWorld);
-    }
-
-    private void ApplyDrag(Vector3 currentPoint, float multiplier = 1.0f)
-    {
-        if (targetToMove == null)
-            return;
-
-        float currentAxisValue = Vector3.Dot(currentPoint, dragAxisWorld);
-        float axisDelta = (currentAxisValue - dragStartAxisValue) * multiplier;
-
-        targetToMove.position = dragStartTargetPosition + dragAxisWorld * axisDelta;
-    }
-
-    // ------------------------------------------------------------
-    // Mouse/editor dragging
-    // ------------------------------------------------------------
-
-    private void OnMouseDown()
-    {
-        if (Camera.main == null || targetToMove == null)
-            return;
-
-        activeCameraTransform = Camera.main.transform;
-
-        if (TryGetPointFromMouseRay(out Vector3 startPoint))
+        foreach (Collider handleCollider in colliders)
         {
-            isMouseDragging = true;
-            BeginDrag(startPoint);
+            if (handleCollider != null)
+            {
+                handleCollider.enabled = visible;
+            }
+        }
+
+        if (!visible)
+        {
+            isXRDragging = false;
+            activeInteractorTransform = null;
         }
     }
 
-    private void OnMouseDrag()
+    private void CacheComponents()
     {
-        if (!isMouseDragging)
-            return;
-
-        if (TryGetPointFromMouseRay(out Vector3 currentPoint))
+        if (renderers == null || renderers.Length == 0)
         {
-            ApplyDrag(currentPoint);
+            renderers = GetComponentsInChildren<Renderer>(true);
+        }
+
+        if (colliders == null || colliders.Length == 0)
+        {
+            colliders = GetComponentsInChildren<Collider>(true);
         }
     }
-
-    private void OnMouseUp()
-    {
-        isMouseDragging = false;
-    }
-
-    private bool TryGetPointFromMouseRay(out Vector3 point)
-    {
-        point = Vector3.zero;
-
-        if (Camera.main == null || targetToMove == null)
-            return false;
-
-        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-        return TryGetPointFromRay(ray, Camera.main.transform, out point);
-    }
-
-    // ------------------------------------------------------------
-    // XR controller dragging
-    // ------------------------------------------------------------
 
     private void OnXRSelectEntered(SelectEnterEventArgs args)
     {
-        if (targetToMove == null)
-            return;
-
-        activeInteractorTransform = (args.interactorObject as Component)?.transform;
-
-        if (activeInteractorTransform == null)
-            return;
-
-        Ray ray = new Ray(activeInteractorTransform.position, activeInteractorTransform.forward);
-
-        if (TryGetPointFromRay(ray, activeInteractorTransform, out Vector3 startPoint))
+        if (showDebugLogs)
         {
-            isXRDragging = true;
-            BeginDrag(startPoint);
+            Debug.Log($"XR SELECTED HANDLE: {gameObject.name}");
         }
+
+        if (targetToMove == null)
+        {
+            Debug.LogWarning($"{gameObject.name} cannot move anything because Target To Move is not assigned.");
+            return;
+        }
+
+        activeInteractorTransform = args.interactorObject.transform;
+
+        BeginXRDrag();
+
+        isXRDragging = true;
     }
 
     private void OnXRSelectExited(SelectExitEventArgs args)
     {
+        if (showDebugLogs)
+        {
+            Debug.Log($"XR RELEASED HANDLE: {gameObject.name}");
+        }
+
         isXRDragging = false;
         activeInteractorTransform = null;
     }
 
-    private void UpdateXRDrag()
+    private void BeginXRDrag()
     {
-        if (activeInteractorTransform == null)
+        dragStartTargetPosition = targetToMove.position;
+        dragStartAxisOrigin = targetToMove.position;
+        dragAxisWorld = GetWorldAxis();
+
+        if (activeInteractorTransform != null)
         {
-            isXRDragging = false;
-            return;
+            dragStartAxisValue = GetClosestValueAlongAxisFromRay(
+                activeInteractorTransform.position,
+                activeInteractorTransform.forward
+            );
         }
-
-        Ray ray = new Ray(activeInteractorTransform.position, activeInteractorTransform.forward);
-
-        if (TryGetPointFromRay(ray, activeInteractorTransform, out Vector3 currentPoint))
+        else
         {
-            ApplyDrag(currentPoint, xrMovementMultiplier);
+            dragStartAxisValue = 0f;
         }
     }
 
-    // ------------------------------------------------------------
-    // Shared ray/axis plane calculation
-    // ------------------------------------------------------------
-
-    private bool TryGetPointFromRay(Ray ray, Transform viewTransform, out Vector3 point)
+    private void UpdateXRDrag()
     {
-        point = Vector3.zero;
+        if (targetToMove == null || activeInteractorTransform == null)
+            return;
 
-        if (targetToMove == null)
-            return false;
+        float currentAxisValue = GetClosestValueAlongAxisFromRay(
+            activeInteractorTransform.position,
+            activeInteractorTransform.forward
+        );
 
-        Vector3 worldAxis = GetWorldAxis();
+        float movementAmount = (currentAxisValue - dragStartAxisValue) * movementMultiplier;
 
-        Vector3 planeNormal = Vector3.ProjectOnPlane(viewTransform.forward, worldAxis);
+        targetToMove.position = dragStartTargetPosition + dragAxisWorld * movementAmount;
+    }
 
-        if (planeNormal.sqrMagnitude < 0.001f)
+    private Vector3 GetWorldAxis()
+    {
+        switch (axis)
         {
-            planeNormal = Vector3.ProjectOnPlane(viewTransform.up, worldAxis);
+            case MovementAxis.X:
+                return Vector3.right;
+
+            case MovementAxis.Y:
+                return Vector3.up;
+
+            case MovementAxis.Z:
+                return Vector3.forward;
+
+            default:
+                return Vector3.right;
+        }
+    }
+
+    private float GetClosestValueAlongAxisFromRay(Vector3 rayOrigin, Vector3 rayDirection)
+    {
+        Vector3 axisDirection = dragAxisWorld.normalized;
+        rayDirection = rayDirection.normalized;
+
+        Vector3 difference = dragStartAxisOrigin - rayOrigin;
+
+        float axisDotRay = Vector3.Dot(axisDirection, rayDirection);
+        float axisDotDifference = Vector3.Dot(axisDirection, difference);
+        float rayDotDifference = Vector3.Dot(rayDirection, difference);
+
+        float denominator = 1f - axisDotRay * axisDotRay;
+
+        if (Mathf.Abs(denominator) < 0.0001f)
+        {
+            return dragStartAxisValue;
         }
 
-        if (planeNormal.sqrMagnitude < 0.001f)
-        {
-            planeNormal = Vector3.Cross(worldAxis, Vector3.up);
-
-            if (planeNormal.sqrMagnitude < 0.001f)
-            {
-                planeNormal = Vector3.Cross(worldAxis, Vector3.right);
-            }
-        }
-
-        planeNormal.Normalize();
-
-        Plane dragPlane = new Plane(planeNormal, targetToMove.position);
-
-        if (dragPlane.Raycast(ray, out float distance))
-        {
-            point = ray.GetPoint(distance);
-            return true;
-        }
-
-        return false;
+        return (axisDotRay * rayDotDifference - axisDotDifference) / denominator;
     }
 }
