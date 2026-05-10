@@ -47,10 +47,15 @@ public class UIManager : MonoBehaviour
 
     [Header("Panel Positioning")]
     [SerializeField] private Transform userViewTransform;
-    [SerializeField] private bool panelsFollowUserWhileOpen = false;
+    [SerializeField] private bool panelsFollowUserWhileOpen = true;
     [SerializeField] private float panelDistanceFromUser = 1.4f;
     [SerializeField] private float panelHeightOffset = 0f;
     [SerializeField] private bool useOnlyHorizontalForward = true;
+
+    [Header("Placement Controls HUD Positioning")]
+    [SerializeField] private float placementControlsDistanceFromUser = 1.4f;
+    [SerializeField] private float placementControlsLeftOffset = -0.55f;
+    [SerializeField] private float placementControlsDownOffset = -0.32f;
 
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = true;
@@ -141,7 +146,7 @@ public class UIManager : MonoBehaviour
 
         if (placementControls != null && placementControls.activeSelf)
         {
-            PositionPanelInFrontOfUser(placementControls.transform);
+            PositionPlacementControlsBottomLeft(placementControls.transform);
         }
     }
 
@@ -236,7 +241,6 @@ public class UIManager : MonoBehaviour
         };
 
         pointerDownEntry.callback.AddListener(_ => HandleBindSelectedSensorButtonPressed());
-
         eventTrigger.triggers.Add(pointerDownEntry);
 
         if (showDebugLogs)
@@ -443,6 +447,11 @@ public class UIManager : MonoBehaviour
         UpdateSensorPanelText(sensor);
         SetSensorPanelMoveMode(false);
 
+        if (placementControls != null)
+        {
+            placementControls.SetActive(false);
+        }
+
         if (sensorPanel != null)
         {
             sensorPanel.SetActive(true);
@@ -472,6 +481,15 @@ public class UIManager : MonoBehaviour
 
         currentDisplayedSensor = null;
         selectedPlacedSensor = null;
+
+        bool sensorSelectionIsOpen =
+            sensorSelectionPanel != null &&
+            sensorSelectionPanel.activeSelf;
+
+        if (placementControls != null && !sensorSelectionIsOpen)
+        {
+            placementControls.SetActive(true);
+        }
     }
 
     public void BeginMoveSelectedMarker()
@@ -843,8 +861,48 @@ public class UIManager : MonoBehaviour
 
         if (lookDirection.sqrMagnitude > 0.001f)
         {
-            panelTransform.rotation = Quaternion.LookRotation(lookDirection.normalized, Vector3.up);
+            panelTransform.rotation = Quaternion.LookRotation(
+                lookDirection.normalized,
+                Vector3.up
+            );
         }
+    }
+
+    private void PositionPlacementControlsBottomLeft(Transform panelTransform)
+    {
+        if (panelTransform == null || userViewTransform == null)
+        {
+            return;
+        }
+
+        Vector3 forward = userViewTransform.forward;
+        Vector3 right = userViewTransform.right;
+        Vector3 up = userViewTransform.up;
+
+        if (useOnlyHorizontalForward)
+        {
+            forward.y = 0f;
+
+            if (forward.sqrMagnitude < 0.001f)
+            {
+                forward = userViewTransform.forward;
+            }
+
+            forward.Normalize();
+        }
+
+        Vector3 targetPosition =
+            userViewTransform.position +
+            forward * placementControlsDistanceFromUser +
+            right * placementControlsLeftOffset +
+            up * placementControlsDownOffset;
+
+        panelTransform.position = targetPosition;
+
+        panelTransform.rotation = Quaternion.LookRotation(
+            forward,
+            userViewTransform.up
+        );
     }
 
     private bool TryCallMethod(object target, string methodName, params object[] arguments)
