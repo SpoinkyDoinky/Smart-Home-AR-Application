@@ -1,0 +1,2 @@
+C:\Unity Projects\ARSmartHouseBackup\Smart-Home-AR-Application\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\CMakeLists.txt
+C:\Unity Projects\ARSmartHouseBackup\Smart-Home-AR-Application\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\GameActivity\CMakeLists.txt

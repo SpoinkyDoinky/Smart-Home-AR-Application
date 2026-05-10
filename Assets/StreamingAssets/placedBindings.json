@@ -19,6 +19,16 @@
             "posX": 6.749725341796875,
             "posY": 0.839253842830658,
             "posZ": 2.79730224609375
+        },
+        {
+            "placementId": "edecb55e-004a-4cb7-8c58-de254c13d0e7",
+            "sensorId": "sensor_001",
+            "customLabel": "",
+            "usesAnchor": false,
+            "anchorId": "",
+            "posX": 1.4077726602554322,
+            "posY": 1.257112979888916,
+            "posZ": 1.9920172691345215
         }
     ]
 }

@@ -1,0 +1,10 @@
+# ninja log v5
+23	882	8001401600566802	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	d1c776cbeec97a6e
+54	906	8001401600850346	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	2a89693fa4b6c9ef
+15	917	8001401600950617	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	c4d879b964eba5ee
+1	922	8001401600980753	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	38b822e1bd09d28f
+38	941	8001401601186406	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	4021de2b298b7f74
+46	1047	8001401602227129	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	5e0e9d202d27ae77
+31	1127	8001401603037288	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	cf784059e00ef028
+8	1134	8001401603077521	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	1dba1887f92dbeac
+1134	1233	8001401604121532	C:/Unity Projects/ARSmartHouseBackup/Smart-Home-AR-Application/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/1e5d2b5j/obj/arm64-v8a/libgame.so	1a2dd9c9083d2591

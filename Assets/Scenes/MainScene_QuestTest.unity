@@ -467,19 +467,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 55764138}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1604257921}
-        m_TargetAssemblyTypeName: UIManager, Assembly-CSharp
-        m_MethodName: BindSelectedSensorToPendingPlacement
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &55764138
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -664,7 +652,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &158151508
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1489,10 +1477,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2008014519}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 232, y: -168.5}
-  m_SizeDelta: {x: 416, y: 45}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &353386387
 MonoBehaviour:
@@ -1629,9 +1617,9 @@ RectTransform:
   - {fileID: 1866911391}
   m_Father: {fileID: 1440027299}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 232, y: -64.617775}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 464, y: 29.235556}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &357847918
@@ -2367,10 +2355,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2037501748}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 260, y: -64}
-  m_SizeDelta: {x: 464, y: 80}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &496335817
 MonoBehaviour:
@@ -2558,10 +2546,10 @@ RectTransform:
   - {fileID: 652185825}
   m_Father: {fileID: 2008014519}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 232, y: -259}
-  m_SizeDelta: {x: 416, y: 100}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &509269346
 MonoBehaviour:
@@ -3118,10 +3106,10 @@ RectTransform:
   - {fileID: 1483429399}
   m_Father: {fileID: 509269345}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 208, y: -145}
-  m_SizeDelta: {x: 416, y: 50}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &652185826
 MonoBehaviour:
@@ -5741,9 +5729,9 @@ RectTransform:
   - {fileID: 2020806922}
   m_Father: {fileID: 1440027299}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 232, y: -14.617778}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 464, y: 29.235556}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1043981868
@@ -6216,10 +6204,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2008014519}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 232, y: -105.5}
-  m_SizeDelta: {x: 416, y: 45}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1162776094
 MonoBehaviour:
@@ -6499,10 +6487,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2008014519}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 232, y: -42.5}
-  m_SizeDelta: {x: 416, y: 45}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1201122119
 MonoBehaviour:
@@ -6718,10 +6706,10 @@ RectTransform:
   - {fileID: 357847917}
   m_Father: {fileID: 2037501748}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 260, y: -186}
-  m_SizeDelta: {x: 464, y: 100}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1440027300
 MonoBehaviour:
@@ -7032,10 +7020,10 @@ RectTransform:
   - {fileID: 711021332}
   m_Father: {fileID: 509269345}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 208, y: -85}
-  m_SizeDelta: {x: 416, y: 50}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1523779783
 MonoBehaviour:
@@ -7378,24 +7366,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09ba3eb44a56f52428606b6b0ec76d77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
-  worldUIPositioner: {fileID: 582317454}
   sensorPanel: {fileID: 158151507}
   sensorTitleText: {fileID: 496335817}
   sensorValueText: {fileID: 1201122119}
   sensorTypeText: {fileID: 1162776094}
   sensorLocationText: {fileID: 353386387}
+  moveButton: {fileID: 2003842423}
+  deleteButton: {fileID: 1523779783}
+  closeButton: {fileID: 652185826}
+  saveMoveButton: {fileID: 1043981868}
+  cancelMoveButton: {fileID: 357847918}
+  normalButtonsGroup: {fileID: 509269344}
+  moveButtonsGroup: {fileID: 1440027298}
   sensorSelectionPanel: {fileID: 885176250}
   sensorSearchInput: {fileID: 1770835524}
   sensorListContent: {fileID: 1706043397}
-  sensorListItemPrefab: {fileID: 5863422143316291930, guid: 9b606d6d20f75de46b22f33d6d24802e, type: 3}
+  sensorListItemPrefab: {fileID: 7380338481619963948, guid: 9b606d6d20f75de46b22f33d6d24802e, type: 3}
   selectedSensorNameText: {fileID: 830002449}
   selectedSensorDetailsText: {fileID: 1931474775}
+  bindSelectedSensorButton: {fileID: 55764137}
+  bindSensorPressCooldown: 0.25
+  bindSensorPressVisualDelay: 0.2
   placementControls: {fileID: 770701422}
-  moveMarkerButton: {fileID: 2003842421}
-  saveMoveButton: {fileID: 1043981866}
-  cancelMoveButton: {fileID: 357847916}
-  deleteMarkerButton: {fileID: 1523779781}
-  closeButton: {fileID: 652185824}
+  userViewTransform: {fileID: 413778485}
+  panelsFollowUserWhileOpen: 0
+  panelDistanceFromUser: 1.4
+  panelHeightOffset: 0
+  useOnlyHorizontalForward: 1
+  showDebugLogs: 1
 --- !u!4 &1604257922
 Transform:
   m_ObjectHideFlags: 0
@@ -7810,6 +7808,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementManager
   placeableMarkerPrefab: {fileID: 855346384445605694, guid: 19048d380cc8fef4f96e14234647209f, type: 3}
+  spawnDistanceFromUser: 2
+  showDebugLogs: 1
 --- !u!1 &1770835522
 GameObject:
   m_ObjectHideFlags: 0
@@ -8495,10 +8495,10 @@ RectTransform:
   - {fileID: 178549094}
   m_Father: {fileID: 509269345}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 208, y: -25}
-  m_SizeDelta: {x: 416, y: 50}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2003842423
 MonoBehaviour:
@@ -8651,10 +8651,10 @@ RectTransform:
   - {fileID: 509269345}
   m_Father: {fileID: 2037501748}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 260, y: -120}
-  m_SizeDelta: {x: 464, y: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2008014520
 MonoBehaviour:
@@ -8904,6 +8904,7 @@ MonoBehaviour:
   bindings: []
   placedSensorPrefab: {fileID: 855346384445605694, guid: 105719d3d757a8c4c9e4681729bdb4b5, type: 3}
   placedSensorParent: {fileID: 1332596218}
+  showDebugLogs: 1
 --- !u!4 &2011727080
 Transform:
   m_ObjectHideFlags: 0

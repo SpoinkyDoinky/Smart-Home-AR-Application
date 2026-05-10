@@ -6,27 +6,33 @@ public class PlacedSensorBindingManager : MonoBehaviour
 {
     public static PlacedSensorBindingManager Instance { get; private set; }
 
-    [SerializeField] private List<PlacedSensorBinding> bindings = new();
+    [Header("Saved Bindings")]
+    [SerializeField] private List<PlacedSensorBinding> bindings = new List<PlacedSensorBinding>();
 
     [Header("Spawning")]
     [SerializeField] private GameObject placedSensorPrefab;
     [SerializeField] private Transform placedSensorParent;
 
+    [Header("Debug")]
+    [SerializeField] private bool showDebugLogs = true;
+
     public IReadOnlyList<PlacedSensorBinding> Bindings => bindings;
 
-    private string FilePath => Path.Combine(Application.streamingAssetsPath, "placedBindings.json");
+    private string FilePath =>
+        Path.Combine(Application.persistentDataPath, "placedBindings.json");
+
+    private string LegacyStreamingAssetsFilePath =>
+        Path.Combine(Application.streamingAssetsPath, "placedBindings.json");
 
     private void Awake()
     {
-        if (Instance == null)
-        {
-            Instance = this;
-        }
-        else
+        if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
+
+        Instance = this;
 
         LoadBindings();
     }
@@ -38,78 +44,126 @@ public class PlacedSensorBindingManager : MonoBehaviour
 
     private void LoadBindings()
     {
-        if (!File.Exists(FilePath))
+        bindings = new List<PlacedSensorBinding>();
+
+        string pathToLoad = FilePath;
+
+        if (!File.Exists(pathToLoad) && File.Exists(LegacyStreamingAssetsFilePath))
         {
-            bindings = new List<PlacedSensorBinding>();
+            pathToLoad = LegacyStreamingAssetsFilePath;
+        }
+
+        if (!File.Exists(pathToLoad))
+        {
             SaveBindings();
+
+            if (showDebugLogs)
+            {
+                Debug.Log("No placed sensor bindings found. Created empty bindings file.");
+            }
+
             return;
         }
 
-        string json = File.ReadAllText(FilePath);
-        PlacedSensorBindingList loadedData = JsonUtility.FromJson<PlacedSensorBindingList>(json);
-
-        if (loadedData != null && loadedData.bindings != null)
+        try
         {
-            bindings = loadedData.bindings;
-            Debug.Log($"Loaded {bindings.Count} placed sensor bindings.");
+            string json = File.ReadAllText(pathToLoad);
+            PlacedSensorBindingList loadedData =
+                JsonUtility.FromJson<PlacedSensorBindingList>(json);
+
+            if (loadedData != null && loadedData.bindings != null)
+            {
+                bindings = loadedData.bindings;
+            }
+
+            if (showDebugLogs)
+            {
+                Debug.Log($"Loaded {bindings.Count} placed sensor bindings.");
+            }
         }
-        else
+        catch (System.Exception exception)
         {
             bindings = new List<PlacedSensorBinding>();
-            Debug.LogWarning("No valid placed bindings found.");
+
+            Debug.LogWarning($"Failed to load placed sensor bindings: {exception.Message}");
         }
     }
 
-    private void SpawnSavedBindings()
+    public void SaveBindings()
     {
-        foreach (PlacedSensorBinding binding in bindings)
+        try
         {
-            SpawnBinding(binding);
+            string directory = Path.GetDirectoryName(FilePath);
+
+            if (!string.IsNullOrWhiteSpace(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            PlacedSensorBindingList data = new PlacedSensorBindingList
+            {
+                bindings = bindings
+            };
+
+            string json = JsonUtility.ToJson(data, true);
+
+            File.WriteAllText(FilePath, json);
+
+            if (showDebugLogs)
+            {
+                Debug.Log($"Saved {bindings.Count} placed sensor bindings to persistent data.");
+            }
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning($"Failed to save placed sensor bindings: {exception.Message}");
         }
     }
 
     public void AddBinding(PlacedSensorBinding binding)
     {
-        bindings.Add(binding);
-        SaveBindings();
-        SpawnBinding(binding);
-    }
-
-    private void SpawnBinding(PlacedSensorBinding binding)
-    {
-        if (placedSensorPrefab == null)
+        if (binding == null)
         {
-            Debug.LogError("Placed sensor prefab is not assigned.");
+            Debug.LogWarning("Cannot add null placed sensor binding.");
             return;
         }
 
-        GameObject placedObject = Instantiate(
-            placedSensorPrefab,
-            binding.GetWorldPosition(),
-            Quaternion.identity,
-            placedSensorParent
-        );
-
-        PlacedSensorObject placedSensorObject = placedObject.GetComponent<PlacedSensorObject>();
-
-        if (placedSensorObject != null)
+        if (string.IsNullOrWhiteSpace(binding.placementId))
         {
-            placedSensorObject.Initialise(binding);
+            binding.placementId = System.Guid.NewGuid().ToString();
         }
-        else
+
+        bindings.Add(binding);
+
+        SaveBindings();
+        SpawnBinding(binding);
+
+        if (showDebugLogs)
         {
-            Debug.LogWarning("Placed sensor prefab is missing PlacedSensorObject component.");
+            Debug.Log($"Added placed sensor binding. Sensor ID: {binding.sensorId}");
         }
     }
 
     public void RemoveBinding(string placementId)
     {
-        int removedCount = bindings.RemoveAll(binding => binding.placementId == placementId);
+        if (string.IsNullOrWhiteSpace(placementId))
+        {
+            Debug.LogWarning("Cannot remove binding because placementId is empty.");
+            return;
+        }
+
+        int removedCount = bindings.RemoveAll(
+            binding => binding.placementId == placementId
+        );
 
         if (removedCount > 0)
         {
             SaveBindings();
-            Debug.Log($"Removed placed sensor binding: {placementId}");
+
+            if (showDebugLogs)
+            {
+                Debug.Log($"Removed placed sensor binding: {placementId}");
+            }
         }
         else
         {
@@ -119,7 +173,15 @@ public class PlacedSensorBindingManager : MonoBehaviour
 
     public void UpdateBindingPosition(string placementId, Vector3 newPosition)
     {
-        PlacedSensorBinding binding = bindings.Find(item => item.placementId == placementId);
+        if (string.IsNullOrWhiteSpace(placementId))
+        {
+            Debug.LogWarning("Cannot update binding because placementId is empty.");
+            return;
+        }
+
+        PlacedSensorBinding binding = bindings.Find(
+            item => item.placementId == placementId
+        );
 
         if (binding == null)
         {
@@ -133,18 +195,72 @@ public class PlacedSensorBindingManager : MonoBehaviour
 
         SaveBindings();
 
-        Debug.Log($"Updated marker position for binding: {placementId}");
-    }
-    public void SaveBindings()
-    {
-        PlacedSensorBindingList data = new PlacedSensorBindingList
+        if (showDebugLogs)
         {
-            bindings = bindings
-        };
+            Debug.Log($"Updated marker position for binding: {placementId}");
+        }
+    }
 
-        string json = JsonUtility.ToJson(data, true);
-        File.WriteAllText(FilePath, json);
+    public void SpawnSavedBindings()
+    {
+        foreach (PlacedSensorBinding binding in bindings)
+        {
+            SpawnBinding(binding);
+        }
+    }
 
-        Debug.Log("Saved placed sensor bindings.");
+    public void RespawnPlacedSensors()
+    {
+        ClearSpawnedPlacedSensors();
+        SpawnSavedBindings();
+    }
+
+    private void ClearSpawnedPlacedSensors()
+    {
+        if (placedSensorParent == null)
+        {
+            return;
+        }
+
+        for (int i = placedSensorParent.childCount - 1; i >= 0; i--)
+        {
+            Destroy(placedSensorParent.GetChild(i).gameObject);
+        }
+    }
+
+    private PlacedSensorObject SpawnBinding(PlacedSensorBinding binding)
+    {
+        if (binding == null)
+        {
+            Debug.LogWarning("Cannot spawn null placed sensor binding.");
+            return null;
+        }
+
+        if (placedSensorPrefab == null)
+        {
+            Debug.LogError("Placed sensor prefab is not assigned.");
+            return null;
+        }
+
+        GameObject placedObject = Instantiate(
+            placedSensorPrefab,
+            binding.GetWorldPosition(),
+            Quaternion.identity,
+            placedSensorParent
+        );
+
+        PlacedSensorObject placedSensorObject =
+            placedObject.GetComponent<PlacedSensorObject>();
+
+        if (placedSensorObject != null)
+        {
+            placedSensorObject.Initialise(binding);
+        }
+        else
+        {
+            Debug.LogWarning("Placed sensor prefab is missing PlacedSensorObject component.");
+        }
+
+        return placedSensorObject;
     }
 }
