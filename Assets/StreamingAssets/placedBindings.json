@@ -9,6 +9,16 @@
             "posX": 2.5762195587158205,
             "posY": 2.064675807952881,
             "posZ": -0.9986352920532227
+        },
+        {
+            "placementId": "62072f6b-6c25-4ebc-b699-00326f18460e",
+            "sensorId": "sensor_001",
+            "customLabel": "Living Room Temperature",
+            "usesAnchor": false,
+            "anchorId": "",
+            "posX": 6.749725341796875,
+            "posY": 0.839253842830658,
+            "posZ": 2.79730224609375
         }
     ]
 }
