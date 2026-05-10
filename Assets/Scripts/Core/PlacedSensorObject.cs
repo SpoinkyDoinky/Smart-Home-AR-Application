@@ -40,7 +40,9 @@ public class PlacedSensorObject : MonoBehaviour
         foreach (AxisDragHandle handle in dragHandles)
         {
             if (handle == null)
+            {
                 continue;
+            }
 
             handle.SetTarget(transform);
             handle.SetVisible(false);
@@ -103,6 +105,16 @@ public class PlacedSensorObject : MonoBehaviour
 
     private void OnXRSelectEntered(SelectEnterEventArgs args)
     {
+        if (WorldInteractionLock.IsWorldInteractionBlocked)
+        {
+            if (showDebugLogs)
+            {
+                Debug.Log($"Ignored XR sensor click because modal UI is open: {gameObject.name}");
+            }
+
+            return;
+        }
+
         if (showDebugLogs)
         {
             Debug.Log($"XR SELECTED SENSOR: {gameObject.name}");
@@ -158,7 +170,7 @@ public class PlacedSensorObject : MonoBehaviour
 
         SetHandlesVisible(true);
 
-        // This stops the sensor body from blocking the XR ray when trying to select the movement handles.
+        // Stops the main sensor sphere from blocking ray hits on the movement handles.
         if (rootCollider != null)
         {
             rootCollider.enabled = false;
@@ -173,7 +185,9 @@ public class PlacedSensorObject : MonoBehaviour
     public void SaveMove()
     {
         if (!isMoveModeActive)
+        {
             return;
+        }
 
         isMoveModeActive = false;
         SetHandlesVisible(false);
@@ -194,7 +208,9 @@ public class PlacedSensorObject : MonoBehaviour
     public void CancelMove()
     {
         if (!isMoveModeActive)
+        {
             return;
+        }
 
         transform.position = originalPosition;
 
@@ -317,7 +333,9 @@ public class PlacedSensorObject : MonoBehaviour
     private bool TryCallManagerMethod(object target, string methodName, params object[] parameters)
     {
         if (target == null)
+        {
             return false;
+        }
 
         MethodInfo method = target.GetType().GetMethod(
             methodName,
@@ -325,7 +343,9 @@ public class PlacedSensorObject : MonoBehaviour
         );
 
         if (method == null)
+        {
             return false;
+        }
 
         try
         {
@@ -344,7 +364,9 @@ public class PlacedSensorObject : MonoBehaviour
         IList bindingList = FindBindingList(manager);
 
         if (bindingList == null)
+        {
             return null;
+        }
 
         foreach (object item in bindingList)
         {
@@ -361,7 +383,9 @@ public class PlacedSensorObject : MonoBehaviour
     private IList FindBindingList(object manager)
     {
         if (manager == null)
+        {
             return null;
+        }
 
         Type managerType = manager.GetType();
 

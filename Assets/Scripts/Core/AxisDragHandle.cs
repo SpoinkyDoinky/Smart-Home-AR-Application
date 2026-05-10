@@ -37,23 +37,8 @@ public class AxisDragHandle : MonoBehaviour
     private void Awake()
     {
         CacheComponents();
-
-        xrInteractable = GetComponent<XRSimpleInteractable>();
-
-        if (xrInteractable != null)
-        {
-            xrInteractable.selectEntered.AddListener(OnXRSelectEntered);
-            xrInteractable.selectExited.AddListener(OnXRSelectExited);
-
-            if (showDebugLogs)
-            {
-                Debug.Log($"AxisDragHandle XR listener added on: {gameObject.name}");
-            }
-        }
-        else
-        {
-            Debug.LogWarning($"{gameObject.name} has no XR Simple Interactable component.");
-        }
+        EnsureXRInteractableExists();
+        RegisterXREvents();
     }
 
     private void OnDestroy()
@@ -107,19 +92,79 @@ public class AxisDragHandle : MonoBehaviour
 
     private void CacheComponents()
     {
-        if (renderers == null || renderers.Length == 0)
+        renderers = GetComponentsInChildren<Renderer>(true);
+        colliders = GetComponentsInChildren<Collider>(true);
+    }
+
+    private void EnsureXRInteractableExists()
+    {
+        xrInteractable = GetComponent<XRSimpleInteractable>();
+
+        if (xrInteractable == null)
         {
-            renderers = GetComponentsInChildren<Renderer>(true);
+            xrInteractable = gameObject.AddComponent<XRSimpleInteractable>();
+
+            if (showDebugLogs)
+            {
+                Debug.LogWarning($"{gameObject.name} was missing XR Simple Interactable, so one was added automatically.");
+            }
         }
 
-        if (colliders == null || colliders.Length == 0)
+        ConfigureInteractableColliders();
+    }
+
+    private void ConfigureInteractableColliders()
+    {
+        if (xrInteractable == null)
         {
-            colliders = GetComponentsInChildren<Collider>(true);
+            return;
+        }
+
+        xrInteractable.colliders.Clear();
+
+        Collider ownCollider = GetComponent<Collider>();
+
+        if (ownCollider != null)
+        {
+            xrInteractable.colliders.Add(ownCollider);
+        }
+        else if (showDebugLogs)
+        {
+            Debug.LogWarning($"{gameObject.name} has no Collider. XR ray selection will not work on this handle.");
+        }
+    }
+
+    private void RegisterXREvents()
+    {
+        if (xrInteractable == null)
+        {
+            return;
+        }
+
+        xrInteractable.selectEntered.RemoveListener(OnXRSelectEntered);
+        xrInteractable.selectExited.RemoveListener(OnXRSelectExited);
+
+        xrInteractable.selectEntered.AddListener(OnXRSelectEntered);
+        xrInteractable.selectExited.AddListener(OnXRSelectExited);
+
+        if (showDebugLogs)
+        {
+            Debug.Log($"AxisDragHandle XR listener ready on: {gameObject.name}");
         }
     }
 
     private void OnXRSelectEntered(SelectEnterEventArgs args)
     {
+        if (WorldInteractionLock.IsWorldInteractionBlocked)
+        {
+            if (showDebugLogs)
+            {
+                Debug.Log($"Ignored XR handle click because modal UI is open: {gameObject.name}");
+            }
+
+            return;
+        }
+
         if (showDebugLogs)
         {
             Debug.Log($"XR SELECTED HANDLE: {gameObject.name}");
@@ -171,7 +216,9 @@ public class AxisDragHandle : MonoBehaviour
     private void UpdateXRDrag()
     {
         if (targetToMove == null || activeInteractorTransform == null)
+        {
             return;
+        }
 
         float currentAxisValue = GetClosestValueAlongAxisFromRay(
             activeInteractorTransform.position,
