@@ -1,6 +1,17 @@
 using System;
 using UnityEngine;
 
+/// <summary>
+/// Handles the temporary sensor placement workflow.
+/// 
+/// This manager is responsible for:
+/// - creating a temporary marker in front of the user
+/// - confirming the marker position
+/// - opening the sensor selection UI
+/// - converting the temporary marker into a saved placed sensor binding
+/// 
+/// The actual saved placed sensor object is spawned by PlacedSensorBindingManager.
+/// </summary>
 public class PlacementManager : MonoBehaviour
 {
     public static PlacementManager Instance { get; private set; }
@@ -9,15 +20,23 @@ public class PlacementManager : MonoBehaviour
     [SerializeField] private GameObject placeableMarkerPrefab;
 
     [Header("Placement Settings")]
+
+    // Distance in metres from the user's camera where the temporary marker appears.
     [SerializeField] private float spawnDistanceFromUser = 2f;
 
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = true;
 
+    // The temporary marker currently being placed.
     private GameObject currentMarkerObject;
     private PlaceableMarker currentMarker;
+
+    // Tracks whether the temporary marker position has already been confirmed.
     private bool currentMarkerHasBeenConfirmed;
 
+    /// <summary>
+    /// Returns true if there is currently a temporary marker waiting to be finalised.
+    /// </summary>
     public bool HasCurrentMarker => currentMarkerObject != null;
 
     private void Awake()
@@ -31,6 +50,12 @@ public class PlacementManager : MonoBehaviour
         Instance = this;
     }
 
+    /// <summary>
+    /// Creates a temporary marker in front of the user's current view.
+    /// 
+    /// Only one marker can be pending at a time. The marker is not permanently
+    /// saved until the user selects a sensor and confirms the binding.
+    /// </summary>
     public void CreateMarker()
     {
         if (currentMarkerObject != null)
@@ -74,6 +99,12 @@ public class PlacementManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Confirms the temporary marker position and opens the sensor selection panel.
+    /// 
+    /// This does not create the final placed sensor yet. It only locks the
+    /// temporary marker position and asks the user which sensor should be linked.
+    /// </summary>
     public void ConfirmPlacement()
     {
         if (currentMarkerObject == null || currentMarker == null)
@@ -95,6 +126,7 @@ public class PlacementManager : MonoBehaviour
             return;
         }
 
+        // Tell the UI which temporary marker is being assigned to a sensor.
         UIManager.Instance.SetPendingMarker(currentMarker.transform);
         UIManager.Instance.ShowSensorSelectionPanel(currentMarker.transform);
 
@@ -104,6 +136,13 @@ public class PlacementManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Converts the current temporary marker into a saved placed sensor.
+    /// 
+    /// This creates a PlacedSensorBinding using the selected sensor ID and the
+    /// marker's final world position. The binding manager then saves and spawns
+    /// the real placed sensor object.
+    /// </summary>
     public bool FinaliseCurrentPlacementWithSensor(SensorData selectedSensor)
     {
         if (selectedSensor == null)
@@ -124,6 +163,8 @@ public class PlacementManager : MonoBehaviour
             return false;
         }
 
+        // Safety check: if the marker was not confirmed earlier, confirm it now
+        // before creating the saved binding.
         if (!currentMarkerHasBeenConfirmed)
         {
             currentMarker.ConfirmPlacement();
@@ -148,11 +189,18 @@ public class PlacementManager : MonoBehaviour
             Debug.Log($"Finalised marker placement for sensor: {selectedSensor.sensorName}");
         }
 
+        // Remove the temporary marker now that the real placed sensor has been spawned.
         ClearCurrentMarker();
 
         return true;
     }
 
+    /// <summary>
+    /// Clears the current temporary marker and resets placement state.
+    /// 
+    /// This is called after a placement is finalised, or could be used to cancel
+    /// an unfinished placement if needed.
+    /// </summary>
     public void ClearCurrentMarker()
     {
         if (currentMarkerObject != null)

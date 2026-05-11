@@ -1,100 +1,12 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Unity Projects\\ARSmartHouseBackup\\Smart-Home-AR-Application\\",
-  "Documents": [
-    {
-      "AbsoluteMoniker": "D:0:0:{0295741B-1A33-CB9C-983D-613EADA25F78}|Assembly-CSharp.csproj|c:\\unity projects\\arsmarthousebackup\\smart-home-ar-application\\assets\\scripts\\ui\\uimanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{0295741B-1A33-CB9C-983D-613EADA25F78}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\ui\\uimanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{0295741B-1A33-CB9C-983D-613EADA25F78}|Assembly-CSharp.csproj|c:\\unity projects\\arsmarthousebackup\\smart-home-ar-application\\assets\\scripts\\ui\\followuserview.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{0295741B-1A33-CB9C-983D-613EADA25F78}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\ui\\followuserview.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{0295741B-1A33-CB9C-983D-613EADA25F78}|Assembly-CSharp.csproj|C:\\Unity Projects\\ARSmartHouseBackup\\Smart-Home-AR-Application\\assets\\scripts\\managers\\placedsensorbindingmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{0295741B-1A33-CB9C-983D-613EADA25F78}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\managers\\placedsensorbindingmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{0295741B-1A33-CB9C-983D-613EADA25F78}|Assembly-CSharp.csproj|C:\\Unity Projects\\ARSmartHouseBackup\\Smart-Home-AR-Application\\assets\\scripts\\managers\\placementmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{0295741B-1A33-CB9C-983D-613EADA25F78}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\managers\\placementmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\UI\\XRButtonRelay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    }
-  ],
+  "Documents": [],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
       "VerticalTabListWidth": 256,
-      "DocumentGroups": [
-        {
-          "DockedWidth": 200,
-          "SelectedChildIndex": 3,
-          "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "FollowUserView.cs",
-              "DocumentMoniker": "C:\\Unity Projects\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\UI\\FollowUserView.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\UI\\FollowUserView.cs",
-              "ToolTip": "C:\\Unity Projects\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\UI\\FollowUserView.cs",
-              "RelativeToolTip": "Assets\\Scripts\\UI\\FollowUserView.cs",
-              "ViewState": "AgIAAHYAAAAAAAAAAAAkwIUAAAAJAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-10T22:00:10.209Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "PlacedSensorBindingManager.cs",
-              "DocumentMoniker": "C:\\Unity Projects\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\Managers\\PlacedSensorBindingManager.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\Managers\\PlacedSensorBindingManager.cs",
-              "ToolTip": "C:\\Unity Projects\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\Managers\\PlacedSensorBindingManager.cs",
-              "RelativeToolTip": "Assets\\Scripts\\Managers\\PlacedSensorBindingManager.cs",
-              "ViewState": "AgIAAOUAAAAAAAAAAAAkwPgAAAAeAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-10T19:36:14.308Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "PlacementManager.cs",
-              "DocumentMoniker": "C:\\Unity Projects\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\Managers\\PlacementManager.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\Managers\\PlacementManager.cs",
-              "ToolTip": "C:\\Unity Projects\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\Managers\\PlacementManager.cs",
-              "RelativeToolTip": "Assets\\Scripts\\Managers\\PlacementManager.cs",
-              "ViewState": "AgIAAIcAAAAAAAAAAAAkwJwAAAAFAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-10T19:32:50.545Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "UIManager.cs",
-              "DocumentMoniker": "C:\\Unity Projects\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\UI\\UIManager.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\UI\\UIManager.cs",
-              "ToolTip": "C:\\Unity Projects\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\UI\\UIManager.cs",
-              "RelativeToolTip": "Assets\\Scripts\\UI\\UIManager.cs",
-              "ViewState": "AgIAAMwBAAAAAAAAAAAYwOEBAAAmAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-10T18:50:25.992Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "XRButtonRelay.cs",
-              "DocumentMoniker": "C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\UI\\XRButtonRelay.cs",
-              "RelativeDocumentMoniker": "..\\..\\..\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\UI\\XRButtonRelay.cs",
-              "ToolTip": "C:\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\UI\\XRButtonRelay.cs",
-              "RelativeToolTip": "..\\..\\..\\Users\\Jak\\Desktop\\uni work\\Year 3\\Final Project\\ARSmartHouseBackup\\Smart-Home-AR-Application\\Assets\\Scripts\\UI\\XRButtonRelay.cs",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-10T17:27:38.346Z"
-            }
-          ]
-        }
-      ]
+      "DocumentGroups": []
     }
   ]
 }

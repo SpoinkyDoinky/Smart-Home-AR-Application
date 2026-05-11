@@ -2,6 +2,19 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
+/// <summary>
+/// Manages saved placed sensor bindings.
+/// 
+/// This class is responsible for:
+/// - loading saved marker-to-sensor bindings
+/// - saving binding changes to persistent storage
+/// - spawning placed sensor objects into the scene
+/// - updating or removing saved placed sensor records
+/// 
+/// This keeps spatial placement data separate from SensorData. SensorData stores
+/// the sensor values, while PlacedSensorBinding stores where that sensor has been
+/// positioned in the mixed reality scene.
+/// </summary>
 public class PlacedSensorBindingManager : MonoBehaviour
 {
     public static PlacedSensorBindingManager Instance { get; private set; }
@@ -16,11 +29,27 @@ public class PlacedSensorBindingManager : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = true;
 
+    /// <summary>
+    /// Read-only access to the saved bindings.
+    /// Other classes can read the list, but changes should go through this manager.
+    /// </summary>
     public IReadOnlyList<PlacedSensorBinding> Bindings => bindings;
 
+    /// <summary>
+    /// Main save location used at runtime.
+    /// 
+    /// persistentDataPath is used because it works for saved user data on builds,
+    /// including Android/Quest.
+    /// </summary>
     private string FilePath =>
         Path.Combine(Application.persistentDataPath, "placedBindings.json");
 
+    /// <summary>
+    /// Optional fallback path for older/default binding data.
+    /// 
+    /// This allows a starter placedBindings.json file to be included in
+    /// StreamingAssets if required.
+    /// </summary>
     private string LegacyStreamingAssetsFilePath =>
         Path.Combine(Application.streamingAssetsPath, "placedBindings.json");
 
@@ -39,9 +68,16 @@ public class PlacedSensorBindingManager : MonoBehaviour
 
     private void Start()
     {
+        // Spawn any bindings that were loaded from disk when the scene starts.
         SpawnSavedBindings();
     }
 
+    /// <summary>
+    /// Loads saved placed sensor bindings from persistent storage.
+    /// 
+    /// If no persistent save exists, the manager checks for a legacy/default file
+    /// in StreamingAssets. If neither exists, it creates an empty save file.
+    /// </summary>
     private void LoadBindings()
     {
         bindings = new List<PlacedSensorBinding>();
@@ -68,6 +104,7 @@ public class PlacedSensorBindingManager : MonoBehaviour
         try
         {
             string json = File.ReadAllText(pathToLoad);
+
             PlacedSensorBindingList loadedData =
                 JsonUtility.FromJson<PlacedSensorBindingList>(json);
 
@@ -89,6 +126,9 @@ public class PlacedSensorBindingManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Saves the current placed sensor bindings to persistent storage.
+    /// </summary>
     public void SaveBindings()
     {
         try
@@ -120,6 +160,9 @@ public class PlacedSensorBindingManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Adds a new placed sensor binding, saves it, and spawns the placed sensor object.
+    /// </summary>
     public void AddBinding(PlacedSensorBinding binding)
     {
         if (binding == null)
@@ -144,6 +187,12 @@ public class PlacedSensorBindingManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Removes a placed sensor binding by its placement ID.
+    /// 
+    /// The placement ID identifies a specific placed marker instance, not just
+    /// the sensor itself.
+    /// </summary>
     public void RemoveBinding(string placementId)
     {
         if (string.IsNullOrWhiteSpace(placementId))
@@ -171,6 +220,11 @@ public class PlacedSensorBindingManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Updates the saved world position for an existing placed sensor binding.
+    /// 
+    /// This is used when the user moves a placed marker and presses save.
+    /// </summary>
     public void UpdateBindingPosition(string placementId, Vector3 newPosition)
     {
         if (string.IsNullOrWhiteSpace(placementId))
@@ -201,6 +255,9 @@ public class PlacedSensorBindingManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Spawns all saved placed sensor bindings into the scene.
+    /// </summary>
     public void SpawnSavedBindings()
     {
         foreach (PlacedSensorBinding binding in bindings)
@@ -209,12 +266,19 @@ public class PlacedSensorBindingManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Clears currently spawned placed sensor objects and respawns them from the
+    /// saved binding list.
+    /// </summary>
     public void RespawnPlacedSensors()
     {
         ClearSpawnedPlacedSensors();
         SpawnSavedBindings();
     }
 
+    /// <summary>
+    /// Removes all spawned placed sensor objects under the configured parent.
+    /// </summary>
     private void ClearSpawnedPlacedSensors()
     {
         if (placedSensorParent == null)
@@ -228,6 +292,10 @@ public class PlacedSensorBindingManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Instantiates a placed sensor prefab for a saved binding and initialises
+    /// it with the binding data.
+    /// </summary>
     private PlacedSensorObject SpawnBinding(PlacedSensorBinding binding)
     {
         if (binding == null)

@@ -4068,7 +4068,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 911092999}
-  - component: {fileID: 911093000}
   m_Layer: 5
   m_Name: PlacementControls
   m_TagString: Untagged
@@ -4098,28 +4097,6 @@ RectTransform:
   m_AnchoredPosition: {x: 23, y: -5}
   m_SizeDelta: {x: 600, y: 120}
   m_Pivot: {x: 0, y: 0}
---- !u!114 &911093000
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 911092998}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a3c6c076a7352714199daa72deac8096, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FollowUserView
-  userViewTransform: {fileID: 413778485}
-  distanceFromUser: 1.4
-  heightOffset: -0.05
-  useHorizontalForwardOnly: 1
-  smoothFollow: 1
-  positionSmoothSpeed: 8
-  rotationSmoothSpeed: 8
-  useDeadZone: 1
-  movementDeadZone: 0.15
-  rotationDeadZoneDegrees: 8
 --- !u!1 &932979179
 GameObject:
   m_ObjectHideFlags: 0

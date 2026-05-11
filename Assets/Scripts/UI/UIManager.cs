@@ -7,6 +7,18 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+/// <summary>
+/// Central controller for the application's user interface.
+/// 
+/// This script manages the main UI workflow for the mixed reality prototype:
+/// - placement controls
+/// - sensor selection
+/// - sensor details display
+/// - move/delete controls
+/// - sensor list filtering
+/// - binding selected sensors to placed markers
+/// - keeping UI panels positioned relative to the user's headset view
+/// </summary>
 public class UIManager : MonoBehaviour
 {
     public static UIManager Instance { get; private set; }
@@ -39,20 +51,42 @@ public class UIManager : MonoBehaviour
 
     [Header("Confirm Sensor Button")]
     [SerializeField] private Button bindSelectedSensorButton;
+
+    // Prevents the confirm sensor button from firing repeatedly if the user
+    // presses it more than once in quick succession.
     [SerializeField] private float bindSensorPressCooldown = 0.25f;
+
+    // Adds a short delay before the confirm action executes.
+    // This gives the button enough time to show visual pressed feedback.
     [SerializeField] private float bindSensorPressVisualDelay = 0.15f;
 
     [Header("Placement Controls")]
     [SerializeField] private GameObject placementControls;
 
     [Header("Panel Positioning")]
+
+    // Usually assigned to the Main Camera inside the XR Origin.
+    // This represents the user's headset view.
     [SerializeField] private Transform userViewTransform;
+
+    // If true, active UI panels are repositioned relative to the headset view.
     [SerializeField] private bool panelsFollowUserWhileOpen = true;
+
+    // Distance used for centre-positioned panels such as the sensor selection
+    // panel and sensor details panel.
     [SerializeField] private float panelDistanceFromUser = 1.4f;
+
+    // Vertical offset for centre-positioned panels.
     [SerializeField] private float panelHeightOffset = 0f;
+
+    // Keeps panels level with the floor rather than tilting up/down with the
+    // user's head pitch.
     [SerializeField] private bool useOnlyHorizontalForward = true;
 
     [Header("Placement Controls HUD Positioning")]
+
+    // Placement controls use separate positioning values because they should
+    // behave more like a bottom-left HUD, rather than a centred modal panel.
     [SerializeField] private float placementControlsDistanceFromUser = 1.4f;
     [SerializeField] private float placementControlsLeftOffset = -0.55f;
     [SerializeField] private float placementControlsDownOffset = -0.32f;
@@ -60,15 +94,27 @@ public class UIManager : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = true;
 
+    // All sensors loaded from SensorManager.
     private readonly List<SensorData> allSensors = new List<SensorData>();
+
+    // Sensors currently matching the search/filter text.
     private readonly List<SensorData> filteredSensors = new List<SensorData>();
 
+    // Sensor currently selected in the sensor selection panel.
     private SensorData selectedSensor;
+
+    // Sensor currently being displayed in the sensor details panel.
     private SensorData currentDisplayedSensor;
+
+    // Placed sensor marker currently selected by the user.
     private PlacedSensorObject selectedPlacedSensor;
 
+    // Temporary marker that is waiting to be bound to a selected sensor.
     private Transform pendingMarkerTransform;
     private GameObject pendingMarkerObject;
+
+    // Position fallback for older placement code that passes a Vector3 instead
+    // of a marker transform.
     private Vector3 pendingPlacementPosition;
     private bool hasPendingPlacementPosition;
 
@@ -86,6 +132,8 @@ public class UIManager : MonoBehaviour
 
         Instance = this;
 
+        // Automatically use the main camera as the user's view if no reference
+        // has been assigned in the Inspector.
         if (userViewTransform == null && Camera.main != null)
         {
             userViewTransform = Camera.main.transform;
@@ -94,6 +142,7 @@ public class UIManager : MonoBehaviour
 
     private void OnEnable()
     {
+        // Listen for sensor updates so open UI can refresh when mock/live values change.
         if (SensorManager.Instance != null)
         {
             SensorManager.Instance.OnSensorUpdated += HandleSensorUpdated;
@@ -107,6 +156,7 @@ public class UIManager : MonoBehaviour
             SensorManager.Instance.OnSensorUpdated -= HandleSensorUpdated;
         }
 
+        // Stop any delayed confirm action if the UI manager is disabled.
         if (bindSensorDelayCoroutine != null)
         {
             StopCoroutine(bindSensorDelayCoroutine);
@@ -134,22 +184,29 @@ public class UIManager : MonoBehaviour
             return;
         }
 
+        // Keep the sensor details panel in front of the user while open.
         if (sensorPanel != null && sensorPanel.activeSelf)
         {
             PositionPanelInFrontOfUser(sensorPanel.transform);
         }
 
+        // Keep the sensor selection panel in front of the user while open.
         if (sensorSelectionPanel != null && sensorSelectionPanel.activeSelf)
         {
             PositionPanelInFrontOfUser(sensorSelectionPanel.transform);
         }
 
+        // Placement controls follow the user separately with a bottom-left offset.
         if (placementControls != null && placementControls.activeSelf)
         {
             PositionPlacementControlsBottomLeft(placementControls.transform);
         }
     }
 
+    /// <summary>
+    /// Attempts to find important references automatically if they have not
+    /// been assigned in the Inspector.
+    /// </summary>
     private void AutoFindMissingReferences()
     {
         if (bindSelectedSensorButton == null)
@@ -158,6 +215,12 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Searches all active and inactive UI buttons by GameObject name.
+    /// 
+    /// This is mainly used as a safety fallback so the confirm sensor button can
+    /// still be found if the Inspector reference is missing.
+    /// </summary>
     private Button FindButtonByName(string objectName)
     {
         Button[] buttons = FindObjectsByType<Button>(
@@ -176,6 +239,12 @@ public class UIManager : MonoBehaviour
         return null;
     }
 
+    /// <summary>
+    /// Connects standard UI buttons to their methods at runtime.
+    /// 
+    /// Runtime wiring reduces reliance on manually configured Inspector events
+    /// and makes the UI behaviour more consistent between the editor and Quest.
+    /// </summary>
     private void SetupNormalButtonsRuntime()
     {
         if (moveButton != null)
@@ -215,6 +284,14 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Wires the confirm sensor button at runtime.
+    /// 
+    /// The button uses both a normal click event and a PointerDown event. The
+    /// PointerDown event is useful for Quest/XR UI input because the controller
+    /// ray can sometimes visually press a button without reliably completing the
+    /// normal onClick sequence.
+    /// </summary>
     private void SetupBindSelectedSensorButtonRuntime()
     {
         if (bindSelectedSensorButton == null)
@@ -249,6 +326,12 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Starts the confirm sensor process when the confirm button is pressed.
+    /// 
+    /// A cooldown prevents duplicate activations, and the coroutine delay gives
+    /// the button time to show its pressed visual state before the panel closes.
+    /// </summary>
     private void HandleBindSelectedSensorButtonPressed()
     {
         if (Time.unscaledTime - lastBindSensorPressTime < bindSensorPressCooldown)
@@ -266,6 +349,9 @@ public class UIManager : MonoBehaviour
         bindSensorDelayCoroutine = StartCoroutine(BindSelectedSensorAfterVisualDelay());
     }
 
+    /// <summary>
+    /// Waits briefly before binding the selected sensor to the pending marker.
+    /// </summary>
     private IEnumerator BindSelectedSensorAfterVisualDelay()
     {
         if (showDebugLogs)
@@ -280,6 +366,9 @@ public class UIManager : MonoBehaviour
         BindSelectedSensorToPendingPlacement();
     }
 
+    /// <summary>
+    /// Opens the sensor selection panel for a temporary marker transform.
+    /// </summary>
     public void OpenSensorSelectionForPendingPlacement(Transform markerTransform)
     {
         pendingMarkerTransform = markerTransform;
@@ -299,6 +388,12 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Opens the sensor selection panel for a pending world position.
+    /// 
+    /// This overload is kept for compatibility with earlier placement code that
+    /// passed only a Vector3 instead of the marker transform.
+    /// </summary>
     public void OpenSensorSelectionForPendingPlacement(Vector3 markerPosition)
     {
         pendingMarkerTransform = null;
@@ -314,21 +409,33 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Opens the sensor selection panel using the current pending marker state.
+    /// </summary>
     public void ShowSensorSelectionPanel()
     {
         OpenSensorSelectionPanelCommon();
     }
 
+    /// <summary>
+    /// Opens the sensor selection panel for a marker transform.
+    /// </summary>
     public void ShowSensorSelectionPanel(Transform markerTransform)
     {
         OpenSensorSelectionForPendingPlacement(markerTransform);
     }
 
+    /// <summary>
+    /// Opens the sensor selection panel for a marker position.
+    /// </summary>
     public void ShowSensorSelectionPanel(Vector3 markerPosition)
     {
         OpenSensorSelectionForPendingPlacement(markerPosition);
     }
 
+    /// <summary>
+    /// Stores the temporary marker that is currently waiting for a sensor to be selected.
+    /// </summary>
     public void SetPendingMarker(Transform markerTransform)
     {
         pendingMarkerTransform = markerTransform;
@@ -341,6 +448,11 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Stores a pending marker position without storing a transform.
+    /// 
+    /// This exists for compatibility with older placement workflow versions.
+    /// </summary>
     public void SetPendingMarker(Vector3 markerPosition)
     {
         pendingMarkerTransform = null;
@@ -349,6 +461,9 @@ public class UIManager : MonoBehaviour
         hasPendingPlacementPosition = true;
     }
 
+    /// <summary>
+    /// Shared setup logic for showing the sensor selection panel.
+    /// </summary>
     private void OpenSensorSelectionPanelCommon()
     {
         RefreshSensorList();
@@ -359,6 +474,7 @@ public class UIManager : MonoBehaviour
             PositionPanelInFrontOfUser(sensorSelectionPanel.transform);
         }
 
+        // Hide the placement controls while the user is choosing a sensor.
         if (placementControls != null)
         {
             placementControls.SetActive(false);
@@ -375,6 +491,12 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Binds the currently selected sensor to the temporary marker being placed.
+    /// 
+    /// UIManager handles the UI side of the action, while PlacementManager handles
+    /// the actual placement finalisation and creation of the saved binding.
+    /// </summary>
     public void BindSelectedSensorToPendingPlacement()
     {
         if (showDebugLogs)
@@ -420,6 +542,9 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Hides the sensor selection panel.
+    /// </summary>
     public void HideSensorSelectionPanel()
     {
         if (sensorSelectionPanel != null)
@@ -428,11 +553,20 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Opens the sensor details panel without a placed sensor object reference.
+    /// 
+    /// This overload is mainly kept for compatibility with older desktop/mouse
+    /// sensor scripts.
+    /// </summary>
     public void ShowSensorPanel(SensorData sensor)
     {
         ShowSensorPanel(sensor, null);
     }
 
+    /// <summary>
+    /// Opens the sensor details panel for a selected placed sensor.
+    /// </summary>
     public void ShowSensorPanel(SensorData sensor, PlacedSensorObject placedSensorObject)
     {
         if (sensor == null)
@@ -447,6 +581,7 @@ public class UIManager : MonoBehaviour
         UpdateSensorPanelText(sensor);
         SetSensorPanelMoveMode(false);
 
+        // Hide placement controls while viewing or editing an existing sensor.
         if (placementControls != null)
         {
             placementControls.SetActive(false);
@@ -464,6 +599,10 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Closes the sensor details panel and restores the placement controls if no
+    /// other modal UI panel is currently open.
+    /// </summary>
     public void HideSensorPanel()
     {
         if (selectedPlacedSensor != null)
@@ -492,6 +631,9 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Starts move mode for the currently selected placed sensor marker.
+    /// </summary>
     public void BeginMoveSelectedMarker()
     {
         if (selectedPlacedSensor == null)
@@ -513,6 +655,9 @@ public class UIManager : MonoBehaviour
         SetSensorPanelMoveMode(true);
     }
 
+    /// <summary>
+    /// Saves a moved marker and exits move mode.
+    /// </summary>
     public void SaveMovedMarker()
     {
         if (selectedPlacedSensor == null)
@@ -527,6 +672,9 @@ public class UIManager : MonoBehaviour
         SetSensorPanelMoveMode(false);
     }
 
+    /// <summary>
+    /// Cancels a marker movement operation and exits move mode.
+    /// </summary>
     public void CancelMovedMarker()
     {
         if (selectedPlacedSensor == null)
@@ -541,6 +689,9 @@ public class UIManager : MonoBehaviour
         SetSensorPanelMoveMode(false);
     }
 
+    /// <summary>
+    /// Deletes the currently selected placed marker.
+    /// </summary>
     public void DeleteSelectedMarker()
     {
         if (selectedPlacedSensor == null)
@@ -557,12 +708,17 @@ public class UIManager : MonoBehaviour
             TryCallMethod(objectToDelete, "DeleteMarker") ||
             TryCallMethod(objectToDelete, "DeletePlacedSensor");
 
+        // Fallback safety: if the placed sensor object does not expose a delete
+        // method, destroy the GameObject directly.
         if (!deleted && objectToDelete != null)
         {
             Destroy(objectToDelete.gameObject);
         }
     }
 
+    /// <summary>
+    /// Switches the sensor details panel between normal view mode and move mode.
+    /// </summary>
     private void SetSensorPanelMoveMode(bool moveMode)
     {
         if (normalButtonsGroup != null)
@@ -605,6 +761,9 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Updates all text fields in the sensor details panel.
+    /// </summary>
     private void UpdateSensorPanelText(SensorData sensor)
     {
         if (sensorTitleText != null)
@@ -628,6 +787,12 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Handles sensor data updates from SensorManager.
+    /// 
+    /// If the updated sensor is currently being displayed, the details panel is
+    /// refreshed. If the selection panel is open, its visible list is also rebuilt.
+    /// </summary>
     private void HandleSensorUpdated(SensorData updatedSensor)
     {
         if (updatedSensor == null)
@@ -645,6 +810,9 @@ public class UIManager : MonoBehaviour
         RefreshVisibleSensorListOnly();
     }
 
+    /// <summary>
+    /// Reloads all sensors from SensorManager and then applies the current search filter.
+    /// </summary>
     public void RefreshSensorList()
     {
         allSensors.Clear();
@@ -664,6 +832,11 @@ public class UIManager : MonoBehaviour
         FilterSensorList(currentSearchText);
     }
 
+    /// <summary>
+    /// Filters the sensor list using the provided search text.
+    /// 
+    /// The filter checks sensor name, type, and location.
+    /// </summary>
     public void FilterSensorList(string searchText)
     {
         filteredSensors.Clear();
@@ -703,12 +876,18 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Case-insensitive helper for checking whether text contains a search term.
+    /// </summary>
     private bool TextContains(string source, string search)
     {
         return !string.IsNullOrWhiteSpace(source) &&
                source.ToLowerInvariant().Contains(search);
     }
 
+    /// <summary>
+    /// Refreshes the sensor list only if the selection panel is currently visible.
+    /// </summary>
     private void RefreshVisibleSensorListOnly()
     {
         if (sensorSelectionPanel != null && sensorSelectionPanel.activeSelf)
@@ -719,6 +898,9 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Rebuilds the scrollable sensor list from the filtered sensor collection.
+    /// </summary>
     private void BuildSensorListUI()
     {
         if (sensorListContent == null || sensorListItemPrefab == null)
@@ -766,6 +948,9 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Stores the currently selected sensor and updates the preview area.
+    /// </summary>
     private void SelectSensor(SensorData sensor)
     {
         selectedSensor = sensor;
@@ -783,6 +968,9 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Updates the preview area in the sensor selection panel.
+    /// </summary>
     private void UpdateSelectedSensorPreview()
     {
         if (selectedSensor == null)
@@ -824,6 +1012,9 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Positions a modal panel directly in front of the user's headset view.
+    /// </summary>
     private void PositionPanelInFrontOfUser(Transform panelTransform)
     {
         if (panelTransform == null || userViewTransform == null)
@@ -868,6 +1059,12 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Positions the placement controls as a bottom-left HUD relative to the user.
+    /// 
+    /// This is separate from PositionPanelInFrontOfUser because placement controls
+    /// should remain offset to the lower-left rather than appearing in the centre.
+    /// </summary>
     private void PositionPlacementControlsBottomLeft(Transform panelTransform)
     {
         if (panelTransform == null || userViewTransform == null)
@@ -899,12 +1096,20 @@ public class UIManager : MonoBehaviour
 
         panelTransform.position = targetPosition;
 
+        // Keep the HUD parallel to the user's current view. This avoids the
+        // controls appearing slanted because of their left-side offset.
         panelTransform.rotation = Quaternion.LookRotation(
             forward,
             userViewTransform.up
         );
     }
 
+    /// <summary>
+    /// Attempts to call a method by name on a target object.
+    /// 
+    /// This is mainly used for compatibility with slightly different method names
+    /// used during development for placed sensor movement and deletion.
+    /// </summary>
     private bool TryCallMethod(object target, string methodName, params object[] arguments)
     {
         if (target == null)
